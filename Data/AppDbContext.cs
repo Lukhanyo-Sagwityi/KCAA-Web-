@@ -3,13 +3,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Data
 {
-    public class KcaaDbContext : DbContext
+    public class AppDbContext : DbContext
     {
-        public KcaaDbContext(DbContextOptions<KcaaDbContext> options)
+        public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
         {
         }
 
         public DbSet<Student> Students { get; set; }
+        public DbSet<PanicAlert> PanicAlerts { get; set; }
+        public DbSet<Hotspot> Hotspots { get; set; }
     }
 }
