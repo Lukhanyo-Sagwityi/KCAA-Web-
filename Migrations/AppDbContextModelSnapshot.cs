@@ -85,6 +85,39 @@ namespace API.Migrations
                     b.ToTable("PanicAlerts");
                 });
 
+            modelBuilder.Entity("API.Models.SecurityOfficer", b =>
+                {
+                    b.Property<int>("SecurityOfficerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SecurityOfficerId");
+
+                    b.ToTable("SecurityOfficers");
+                });
+
             modelBuilder.Entity("API.Models.Student", b =>
                 {
                     b.Property<int>("StudentId")

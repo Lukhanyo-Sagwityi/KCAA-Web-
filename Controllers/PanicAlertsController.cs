@@ -1,6 +1,8 @@
 using API.Data;
 using API.DTOs;
 using API.Models;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,49 +18,82 @@ namespace API.Controllers
         {
             _context = context;
         }
+       [Authorize(Roles = "Student")]
+       [HttpPost]
+    public async Task<IActionResult> CreatePanicAlert(CreatePanicAlertDto dto)
+     {
+       var studentIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        [HttpPost]
-        public async Task<IActionResult> CreatePanicAlert(CreatePanicAlertDto dto)
+     if (string.IsNullOrWhiteSpace(studentIdClaim))
+    {
+        return Unauthorized(new
         {
-            if (dto.StudentId <= 0)
-            {
-                return BadRequest("StudentId is required.");
-            }
+            message = "Invalid token. Student ID was not found."
+        });
+    }
 
-            if (string.IsNullOrWhiteSpace(dto.TriggerMethod))
-            {
-                return BadRequest("Trigger method is required.");
-            }
+    if (!int.TryParse(studentIdClaim, out var studentId))
+    {
+        return Unauthorized(new
+        {
+            message = "Invalid token. Student ID is not valid."
+        });
+    }
 
-            var studentExists = await _context.Students
-                .AnyAsync(s => s.StudentId == dto.StudentId && s.IsActive);
+      var studentExists = await _context.Students.AnyAsync(s =>
+        s.StudentId == studentId &&
+        s.IsActive);
 
-            if (!studentExists)
-            {
-                return NotFound("Student not found or inactive.");
-            }
+     if (!studentExists)
+     {
+        return NotFound(new
+        {
+            message = "Student account was not found or is inactive."
+        });
+     }
 
-            var panicAlert = new PanicAlert
-            {
-                StudentId = dto.StudentId,
-                Latitude = dto.Latitude,
-                Longitude = dto.Longitude,
-                TriggerMethod = dto.TriggerMethod,
-                AlertStatus = "New"
-            };
+    if (dto.Latitude == 0 || dto.Longitude == 0)
+    {
+        return BadRequest(new
+        {
+            message = "Latitude and longitude are required."
+        });
+    }
 
-            _context.PanicAlerts.Add(panicAlert);
-            await _context.SaveChangesAsync();
+    if (string.IsNullOrWhiteSpace(dto.TriggerMethod))
+    {
+        return BadRequest(new
+        {
+            message = "Trigger method is required."
+        });
+    }
 
-            return Ok(new
-            {
-                message = "Panic alert created successfully.",
-                panicAlertId = panicAlert.PanicAlertId,
-                status = panicAlert.AlertStatus,
-                createdAt = panicAlert.CreatedAt
-            });
-        }
+    var panicAlert = new PanicAlert
+    {
+        StudentId = studentId,
+        Latitude = dto.Latitude,
+        Longitude = dto.Longitude,
+        TriggerMethod = dto.TriggerMethod.Trim(),
+        AlertStatus = "NEW",
+        CreatedAt = DateTime.UtcNow
+    };
 
+    _context.PanicAlerts.Add(panicAlert);
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message = "Panic alert created successfully.",
+        panicAlert.PanicAlertId,
+        panicAlert.StudentId,
+        panicAlert.Latitude,
+        panicAlert.Longitude,
+        panicAlert.TriggerMethod,
+        panicAlert.AlertStatus,
+        panicAlert.CreatedAt
+    });
+}
+        [Authorize(Roles = "Officer,Admin")]
         [HttpGet]
         public async Task<IActionResult> GetPanicAlerts()
         {
@@ -83,5 +118,49 @@ namespace API.Controllers
 
             return Ok(panicAlerts);
         }
+        [Authorize(Roles = "Officer,Admin")]
+        [HttpPatch("{id}/status")]
+public async Task<IActionResult> UpdatePanicAlertStatus(int id, UpdatePanicAlertStatusDto dto)
+{
+    if (string.IsNullOrWhiteSpace(dto.AlertStatus))
+    {
+        return BadRequest("Alert status is required.");
+    }
+
+    var allowedStatuses = new[]
+    {
+        "NEW",
+        "RECEIVED",
+        "IN PROGRESS",
+        "RESOLVED",
+        "CANCELLED"
+    };
+
+    var status = dto.AlertStatus.Trim().ToUpper();
+
+    if (!allowedStatuses.Contains(status))
+    {
+        return BadRequest("Invalid alert status.");
+    }
+
+    var panicAlert = await _context.PanicAlerts
+        .FirstOrDefaultAsync(p => p.PanicAlertId == id);
+
+    if (panicAlert == null)
+    {
+        return NotFound("Panic alert not found.");
+    }
+
+    panicAlert.AlertStatus = status;
+
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message = "Panic alert status updated successfully.",
+        panicAlertId = panicAlert.PanicAlertId,
+        status = panicAlert.AlertStatus
+    });
+}
     }
 }

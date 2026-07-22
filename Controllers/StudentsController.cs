@@ -1,8 +1,7 @@
-using System.Security.Cryptography;
-using System.Text;
 using API.Data;
 using API.DTOs;
 using API.Models;
+using API.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,7 +50,7 @@ namespace API.Controllers
                 StudentEmail = dto.StudentEmail,
                 IdNumber = dto.IdNumber,
                 ResidenceLocation = dto.ResidenceLocation,
-               PasswordHash = HashPassword(dto.Password)
+              PasswordHash = PasswordHelper.HashPassword(dto.Password)
             };
 
             _context.Students.Add(student);
@@ -82,7 +81,7 @@ public async Task<IActionResult> LoginStudent(LoginStudentDto dto)
         return Unauthorized("Invalid email or password.");
     }
 
-    var hashedPassword = HashPassword(dto.Password);
+    var hashedPassword = PasswordHelper.HashPassword(dto.Password);
 
     if (student.PasswordHash != hashedPassword)
     {
@@ -94,7 +93,13 @@ public async Task<IActionResult> LoginStudent(LoginStudentDto dto)
         return Unauthorized("This account has been disabled.");
     }
 
-  var token = Guid.NewGuid().ToString();
+  var token = JwtTokenHelper.GenerateToken(
+    configuration: HttpContext.RequestServices.GetRequiredService<IConfiguration>(),
+    userId: student.StudentId,
+    email: student.StudentEmail,
+    role: "Student",
+    fullName: $"{student.FirstName} {student.Surname}"
+);
 
 return Ok(new
 {
@@ -108,14 +113,5 @@ return Ok(new
     residenceLocation = student.ResidenceLocation
 });
 }
-        private string HashPassword(string password)
-       {
-        using var sha256 = SHA256.Create();
-
-        var passwordBytes = Encoding.UTF8.GetBytes(password);
-        var hashBytes = sha256.ComputeHash(passwordBytes);
-
-       return Convert.ToBase64String(hashBytes);
-      }
     }
 }
