@@ -66,7 +66,7 @@ namespace API.Controllers
 
             return Ok(hotspots);
         }
-        [Authorize(Roles = "Officer,Admin")]
+        [AllowAnonymous]
         [HttpGet("active")]
         public async Task<IActionResult> GetActiveHotspots()
         {

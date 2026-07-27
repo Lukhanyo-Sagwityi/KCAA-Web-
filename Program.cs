@@ -38,11 +38,14 @@ builder.Services.AddControllers();
 
 var app = builder.Build();
 
+await SeedData.SeedAsync(app.Services);
+
+app.UseHttpsRedirection();
+
 app.UseAuthentication();
 
 app.UseAuthorization();
-app.UseHttpsRedirection();
 
-await SeedData.SeedAsync(app.Services);
+app.MapControllers();
+
 app.Run();
-
