@@ -52,22 +52,32 @@ namespace API.Data
                 await context.SaveChangesAsync();
             }
 
-            if (!await context.SecurityOfficers.AnyAsync(o => o.Role == "Admin"))
-            {
-                var admin = new SecurityOfficer
-                {
-                    FullName = "System Administrator",
-                    Email = "admin@kcaa.co.za",
-                    PasswordHash = PasswordHelper.HashPassword("Admin@123"),
-                    Role = "Admin",
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                };
+          var defaultAdmin = await context.SecurityOfficers
+    .FirstOrDefaultAsync(o => o.Email == "admin@kcaa.co.za");
 
-                context.SecurityOfficers.Add(admin);
+if (defaultAdmin == null)
+{
+    var admin = new SecurityOfficer
+    {
+        FullName = "System Administrator",
+        Email = "admin@kcaa.co.za",
+        PasswordHash = PasswordHelper.HashPassword("Admin@123"),
+        Role = "Admin",
+        IsActive = true,
+        CreatedAt = DateTime.UtcNow
+    };
 
-                await context.SaveChangesAsync();
-            }
+    context.SecurityOfficers.Add(admin);
+}
+else
+{
+    defaultAdmin.FullName = "System Administrator";
+    defaultAdmin.PasswordHash = PasswordHelper.HashPassword("Admin@123");
+    defaultAdmin.Role = "Admin";
+    defaultAdmin.IsActive = true;
+}
+
+await context.SaveChangesAsync();
         }
     }
 }
