@@ -1,0 +1,159 @@
+<div class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold">Security Officers</h2>
+    <p class="text-sm text-base-content/60">
+      Manage dashboard users and security staff accounts.
+    </p>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      <span>{{ successMessage }}</span>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h3 class="card-title">Register Officer</h3>
+
+      <form class="grid gap-4 md:grid-cols-2" (ngSubmit)="registerOfficer()">
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Full Name</span>
+          </label>
+          <input
+            type="text"
+            name="fullName"
+            [(ngModel)]="fullName"
+            class="input input-bordered w-full"
+            placeholder="Campus Security Officer"
+          />
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Email</span>
+          </label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            class="input input-bordered w-full"
+            placeholder="officer@kcaa.co.za"
+          />
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Password</span>
+          </label>
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            class="input input-bordered w-full"
+            placeholder="Temporary password"
+          />
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Role</span>
+          </label>
+          <select
+            name="role"
+            [(ngModel)]="role"
+            class="select select-bordered w-full"
+          >
+            @for (item of roles; track item) {
+              <option [value]="item">{{ item }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+            @if (isSaving) {
+              <span class="loading loading-spinner loading-sm"></span>
+              Saving...
+            } @else {
+              Register Officer
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="flex justify-center py-10">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  } @else {
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Officer</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (officer of officers; track officer.securityOfficerId) {
+            <tr>
+              <td>{{ officer.securityOfficerId }}</td>
+
+              <td>
+                <div class="font-semibold">{{ officer.fullName }}</div>
+                <div class="text-xs text-base-content/60">
+                  {{ officer.email }}
+                </div>
+              </td>
+
+              <td>
+                <span class="badge badge-outline">
+                  {{ officer.role }}
+                </span>
+              </td>
+
+              <td>
+                @if (officer.isActive) {
+                  <span class="badge badge-success">Active</span>
+                } @else {
+                  <span class="badge badge-error">Inactive</span>
+                }
+              </td>
+
+              <td>
+                <button
+                  class="btn btn-sm"
+                  [class.btn-error]="officer.isActive"
+                  [class.btn-success]="!officer.isActive"
+                  (click)="updateStatus(officer)"
+                >
+                  {{ officer.isActive ? 'Deactivate' : 'Activate' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-8 text-base-content/60">
+                No security officers found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,96 @@
+<div class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold">Panic Alerts</h2>
+    <p class="text-sm text-base-content/60">
+      View and manage student emergency alerts.
+    </p>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      <span>{{ successMessage }}</span>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  @if (isLoading) {
+    <div class="flex justify-center py-10">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  } @else {
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Student</th>
+            <th>Residence</th>
+            <th>Location</th>
+            <th>Trigger</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (alert of panicAlerts; track alert.panicAlertId) {
+            <tr>
+              <td>{{ alert.panicAlertId }}</td>
+
+              <td>
+                <div class="font-semibold">{{ alert.studentName }}</div>
+                <div class="text-xs text-base-content/60">
+                  {{ alert.studentNumber }}
+                </div>
+                <div class="text-xs text-base-content/60">
+                  {{ alert.studentEmail }}
+                </div>
+              </td>
+
+              <td>{{ alert.residenceLocation }}</td>
+
+              <td>
+                <div class="text-sm">{{ alert.latitude }}</div>
+                <div class="text-sm">{{ alert.longitude }}</div>
+              </td>
+
+              <td>{{ alert.triggerMethod }}</td>
+
+              <td>
+                <span class="badge badge-outline">
+                  {{ alert.alertStatus }}
+                </span>
+              </td>
+
+              <td>{{ alert.createdAt }}</td>
+
+              <td>
+                <select
+                  class="select select-bordered select-sm"
+                  [value]="alert.alertStatus"
+                  (change)="updateStatus(alert.panicAlertId, $any($event.target).value)"
+                >
+                  @for (status of statuses; track status) {
+                    <option [value]="status">{{ status }}</option>
+                  }
+                </select>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="text-center py-8 text-base-content/60">
+                No panic alerts found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

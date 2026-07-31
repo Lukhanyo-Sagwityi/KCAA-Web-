@@ -1,0 +1,69 @@
+<div class="drawer lg:drawer-open min-h-screen bg-base-200">
+  <input id="dashboard-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <div class="navbar bg-base-100 shadow-sm">
+      <div class="flex-none lg:hidden">
+        <label for="dashboard-drawer" class="btn btn-square btn-ghost">
+          ☰
+        </label>
+      </div>
+
+      <div class="flex-1">
+        <h1 class="text-xl font-bold text-primary">KCAA Dashboard</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden sm:block">
+          <p class="text-sm font-semibold">{{ user?.fullName }}</p>
+          <p class="text-xs text-base-content/60">{{ user?.role }}</p>
+        </div>
+
+        <button class="btn btn-outline btn-sm" (click)="logout()">
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <main class="p-6">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <div class="drawer-side">
+    <label for="dashboard-drawer" class="drawer-overlay"></label>
+
+    <aside class="menu p-4 w-72 min-h-full bg-base-100 text-base-content">
+      <div class="mb-6 px-2">
+        <h2 class="text-2xl font-bold text-primary">KCAA</h2>
+        <p class="text-sm text-base-content/60">Security Portal</p>
+      </div>
+
+      <ul class="space-y-1">
+        <li>
+          <a routerLink="/dashboard" class="font-medium">
+            Overview
+          </a>
+        </li>
+
+        <li>
+          <a routerLink="/dashboard/panic-alerts">
+            Panic Alerts
+          </a>
+        </li>
+
+        <li>
+          <a routerLink="/dashboard/hotspots">
+            Hotspots
+          </a>
+        </li>
+
+        <li>
+          <a routerLink="/dashboard/officers">
+            Security Officers
+          </a>
+        </li>
+      </ul>
+    </aside>
+  </div>
+</div>

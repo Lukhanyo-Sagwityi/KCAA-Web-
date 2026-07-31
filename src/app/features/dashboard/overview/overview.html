@@ -1,0 +1,31 @@
+@if (isLoading) {
+  <div class="flex justify-center py-10">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+} @else {
+  @if (errorMessage) {
+    <div class="alert alert-error mb-6">
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  <div class="grid gap-6 md:grid-cols-3">
+    <div class="stat bg-base-100 shadow rounded-box">
+      <div class="stat-title">Panic Alerts</div>
+      <div class="stat-value text-primary">{{ panicAlertCount }}</div>
+      <div class="stat-desc">Total recorded alerts</div>
+    </div>
+
+    <div class="stat bg-base-100 shadow rounded-box">
+      <div class="stat-title">Hotspots</div>
+      <div class="stat-value text-warning">{{ hotspotCount }}</div>
+      <div class="stat-desc">Total managed hotspots</div>
+    </div>
+
+    <div class="stat bg-base-100 shadow rounded-box">
+      <div class="stat-title">Officers</div>
+      <div class="stat-value text-success">{{ officerCount }}</div>
+      <div class="stat-desc">Registered security users</div>
+    </div>
+  </div>
+}
