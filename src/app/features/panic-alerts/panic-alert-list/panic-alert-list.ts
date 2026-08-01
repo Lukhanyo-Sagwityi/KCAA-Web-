@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
 import { PanicAlert } from '../../../core/models/dashboard.models';
+import { DatePipe } from '@angular/common';
+
 
 @Component({
   selector: 'app-panic-alert-list',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './panic-alert-list.html',
   styleUrl: './panic-alert-list.css'
 })

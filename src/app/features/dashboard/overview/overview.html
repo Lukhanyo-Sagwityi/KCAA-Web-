@@ -22,10 +22,12 @@
       <div class="stat-desc">Total managed hotspots</div>
     </div>
 
-    <div class="stat bg-base-100 shadow rounded-box">
-      <div class="stat-title">Officers</div>
-      <div class="stat-value text-success">{{ officerCount }}</div>
-      <div class="stat-desc">Registered security users</div>
-    </div>
+   @if (isAdmin) {
+  <div class="stat bg-base-100 shadow rounded-box">
+    <div class="stat-title">Officers</div>
+    <div class="stat-value text-success">{{ officerCount }}</div>
+    <div class="stat-desc">Registered security users</div>
+  </div>
+}
   </div>
 }

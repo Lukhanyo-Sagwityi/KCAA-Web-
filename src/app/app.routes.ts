@@ -6,6 +6,10 @@ import { authGuard } from './core/guards/auth-guard';
 import { PanicAlertList } from './features/panic-alerts/panic-alert-list/panic-alert-list';
 import { HotspotList } from './features/hotspots/hotspot-list/hotspot-list';
 import { OfficerList } from './features/officers/officer-list/officer-list';
+import { adminGuard } from './core/guards/admin-guard';
+import { ReportList } from './features/reports/report-list/report-list';
+import { PublicReport } from './features/reports/public-report/public-report';
+import { TrackReport } from './features/reports/track-report/track-report';
 
 export const routes: Routes = [
   {
@@ -18,6 +22,13 @@ export const routes: Routes = [
     component: Login
   },
   {
+  path: 'report',
+  component: PublicReport
+},{
+  path: 'track-report',
+  component: TrackReport
+},
+  {
     path: 'dashboard',
     component: Dashboard,
     canActivate: [authGuard],
@@ -28,12 +39,16 @@ export const routes: Routes = [
       },{
   path: 'panic-alerts',
   component: PanicAlertList
+},{
+  path: 'reports',
+  component: ReportList
 }, {
   path: 'hotspots',
   component: HotspotList
 }, {
   path: 'officers',
-  component: OfficerList
+  component: OfficerList,
+  canActivate: [adminGuard]
 }
     ]
   }

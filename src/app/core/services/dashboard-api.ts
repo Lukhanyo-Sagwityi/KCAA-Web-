@@ -8,7 +8,13 @@ import {
   CreateHotspotRequest,
   UpdateHotspotStatusRequest,
   RegisterSecurityOfficerRequest,
-  UpdateSecurityOfficerStatusRequest
+  UpdateSecurityOfficerStatusRequest,
+  DigitalReport,
+  AssignDigitalReportRequest,
+  UpdateDigitalReportStatusRequest,
+  CreateDigitalReportRequest,
+  InvestigationNote,
+CreateInvestigationNoteRequest
 } from '../models/dashboard.models';
 
 @Injectable({
@@ -53,6 +59,68 @@ updateSecurityOfficerStatus(
 ): Observable<any> {
   return this.http.patch(
     `${this.apiBaseUrl}/SecurityOfficers/${securityOfficerId}/status`,
+    request
+  );
+}
+getDigitalReports(): Observable<DigitalReport[]> {
+  return this.http.get<DigitalReport[]>(`${this.apiBaseUrl}/DigitalReports`);
+}
+
+assignDigitalReport(
+  digitalReportId: number,
+  request: AssignDigitalReportRequest
+): Observable<any> {
+  return this.http.patch(
+    `${this.apiBaseUrl}/DigitalReports/${digitalReportId}/assign`,
+    request
+  );
+}
+
+updateDigitalReportStatus(
+  digitalReportId: number,
+  request: UpdateDigitalReportStatusRequest
+): Observable<any> {
+  return this.http.patch(
+    `${this.apiBaseUrl}/DigitalReports/${digitalReportId}/status`,
+    request
+  );
+}
+
+createDigitalReport(request: CreateDigitalReportRequest): Observable<any> {
+  const formData = new FormData();
+
+  formData.append('reporterFullName', request.reporterFullName);
+  formData.append('reporterEmail', request.reporterEmail);
+  formData.append('reporterPhone', request.reporterPhone);
+  formData.append('incidentType', request.incidentType);
+  formData.append('title', request.title);
+  formData.append('description', request.description);
+  formData.append('incidentLocation', request.incidentLocation);
+
+  if (request.evidenceFile) {
+    formData.append('evidenceFile', request.evidenceFile);
+  }
+
+  return this.http.post(`${this.apiBaseUrl}/DigitalReports`, formData);
+}
+trackDigitalReport(caseNumber: string, email: string): Observable<any> {
+  return this.http.get(
+    `${this.apiBaseUrl}/DigitalReports/track/${caseNumber}?email=${email}`
+  );
+}
+
+getInvestigationNotes(digitalReportId: number): Observable<InvestigationNote[]> {
+  return this.http.get<InvestigationNote[]>(
+    `${this.apiBaseUrl}/DigitalReports/${digitalReportId}/notes`
+  );
+}
+
+addInvestigationNote(
+  digitalReportId: number,
+  request: CreateInvestigationNoteRequest
+): Observable<any> {
+  return this.http.post(
+    `${this.apiBaseUrl}/DigitalReports/${digitalReportId}/notes`,
     request
   );
 }

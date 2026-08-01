@@ -63,12 +63,18 @@
               <td>{{ alert.triggerMethod }}</td>
 
               <td>
-                <span class="badge badge-outline">
-                  {{ alert.alertStatus }}
-                </span>
+              <span
+  class="badge"
+  [class.badge-error]="alert.alertStatus === 'NEW'"
+  [class.badge-warning]="alert.alertStatus === 'RECEIVED' || alert.alertStatus === 'IN PROGRESS'"
+  [class.badge-success]="alert.alertStatus === 'RESOLVED'"
+  [class.badge-neutral]="alert.alertStatus === 'CANCELLED'"
+>
+  {{ alert.alertStatus }}
+</span>
               </td>
 
-              <td>{{ alert.createdAt }}</td>
+              <td>{{ alert.createdAt | date:'medium' }}</td>
 
               <td>
                 <select

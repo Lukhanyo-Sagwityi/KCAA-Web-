@@ -5,7 +5,11 @@
     <div class="navbar bg-base-100 shadow-sm">
       <div class="flex-none lg:hidden">
         <label for="dashboard-drawer" class="btn btn-square btn-ghost">
-          ☰
+          <span class="block w-5 space-y-1">
+            <span class="block h-0.5 w-5 bg-current"></span>
+            <span class="block h-0.5 w-5 bg-current"></span>
+            <span class="block h-0.5 w-5 bg-current"></span>
+          </span>
         </label>
       </div>
 
@@ -41,28 +45,52 @@
 
       <ul class="space-y-1">
         <li>
-          <a routerLink="/dashboard" class="font-medium">
+          <a
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="font-medium"
+          >
             Overview
           </a>
         </li>
 
         <li>
-          <a routerLink="/dashboard/panic-alerts">
+          <a
+            routerLink="/dashboard/panic-alerts"
+            routerLinkActive="active"
+          >
             Panic Alerts
           </a>
         </li>
+        <li>
+  <a
+    routerLink="/dashboard/reports"
+    routerLinkActive="active"
+  >
+    Reports / Cases
+  </a>
+</li>
 
         <li>
-          <a routerLink="/dashboard/hotspots">
+          <a
+            routerLink="/dashboard/hotspots"
+            routerLinkActive="active"
+          >
             Hotspots
           </a>
         </li>
 
-        <li>
-          <a routerLink="/dashboard/officers">
-            Security Officers
-          </a>
-        </li>
+        @if (isAdmin) {
+          <li>
+            <a
+              routerLink="/dashboard/officers"
+              routerLinkActive="active"
+            >
+              Security Officers
+            </a>
+          </li>
+        }
       </ul>
     </aside>
   </div>

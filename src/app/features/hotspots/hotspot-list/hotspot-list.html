@@ -136,9 +136,14 @@
               </td>
 
               <td>
-                <span class="badge badge-outline">
-                  {{ hotspot.riskLevel }}
-                </span>
+               <span
+  class="badge"
+  [class.badge-error]="hotspot.riskLevel === 'HIGH'"
+  [class.badge-warning]="hotspot.riskLevel === 'MEDIUM'"
+  [class.badge-success]="hotspot.riskLevel === 'LOW'"
+>
+  {{ hotspot.riskLevel }}
+</span>
               </td>
 
               <td>

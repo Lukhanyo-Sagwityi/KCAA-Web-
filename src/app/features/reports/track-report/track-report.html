@@ -1,0 +1,113 @@
+<div class="min-h-screen bg-base-200 px-4 py-10">
+  <div class="max-w-2xl mx-auto">
+    <div class="mb-6 text-center">
+      <h1 class="text-3xl font-bold text-primary">Track Your Report</h1>
+      <p class="text-sm text-base-content/70 mt-2">
+        Enter your case number and email address to check the report status.
+      </p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert alert-error mb-6">
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <div class="card bg-base-100 shadow-xl mb-6">
+      <div class="card-body">
+        <form class="space-y-4" (ngSubmit)="trackReport()">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Case Number</span>
+            </label>
+            <input
+              type="text"
+              name="caseNumber"
+              [(ngModel)]="caseNumber"
+              class="input input-bordered w-full"
+              placeholder="KCAA-2026-000001"
+            />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Email Address</span>
+            </label>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              class="input input-bordered w-full"
+              placeholder="your@email.com"
+            />
+          </div>
+
+          <div class="flex gap-3">
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+              @if (isLoading) {
+                <span class="loading loading-spinner loading-sm"></span>
+                Checking...
+              } @else {
+                Track Report
+              }
+            </button>
+
+            <a routerLink="/report" class="btn btn-outline">
+              Submit Report
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    @if (report) {
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Case Status</h2>
+
+          <div class="space-y-2">
+            <p>
+              <span class="font-semibold">Case Number:</span>
+              {{ report.caseNumber }}
+            </p>
+
+            <p>
+              <span class="font-semibold">Title:</span>
+              {{ report.title }}
+            </p>
+
+            <p>
+              <span class="font-semibold">Incident Type:</span>
+              {{ report.incidentType }}
+            </p>
+
+            <p>
+              <span class="font-semibold">Status:</span>
+              <span
+                class="badge"
+                [class.badge-info]="report.caseStatus === 'SUBMITTED'"
+                [class.badge-warning]="report.caseStatus === 'UNDER REVIEW' || report.caseStatus === 'ASSIGNED' || report.caseStatus === 'INVESTIGATING'"
+                [class.badge-success]="report.caseStatus === 'RESOLVED'"
+                [class.badge-neutral]="report.caseStatus === 'CLOSED'"
+              >
+                {{ report.caseStatus }}
+              </span>
+            </p>
+
+            <p>
+              <span class="font-semibold">Submitted:</span>
+              {{ report.createdAt | date:'medium' }}
+            </p>
+
+            @if (report.updatedAt) {
+              <p>
+                <span class="font-semibold">Last Updated:</span>
+                {{ report.updatedAt | date:'medium' }}
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

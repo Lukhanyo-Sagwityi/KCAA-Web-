@@ -1,0 +1,170 @@
+<div class="min-h-screen bg-base-200 px-4 py-10">
+  <div class="max-w-3xl mx-auto">
+    <div class="mb-6 text-center">
+      <h1 class="text-3xl font-bold text-primary">Submit a Digital Report</h1>
+      <p class="text-sm text-base-content/70 mt-2">
+        Report an incident to campus security and receive a case number.
+      </p>
+    </div>
+
+    @if (successMessage) {
+      <div class="alert alert-success mb-6">
+        <div>
+          <p>{{ successMessage }}</p>
+          <p class="font-semibold">Case Number: {{ caseNumber }}</p>
+          <p class="text-sm">
+            Save this case number. You will use it to track your report.
+          </p>
+        </div>
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="alert alert-error mb-6">
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <form class="grid gap-4 md:grid-cols-2" (ngSubmit)="submitReport()">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Full Name *</span>
+            </label>
+            <input
+              type="text"
+              name="reporterFullName"
+              [(ngModel)]="reporterFullName"
+              class="input input-bordered w-full"
+              placeholder="Your full name"
+            />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Email *</span>
+            </label>
+            <input
+              type="email"
+              name="reporterEmail"
+              [(ngModel)]="reporterEmail"
+              class="input input-bordered w-full"
+              placeholder="your@email.com"
+            />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Phone</span>
+            </label>
+            <input
+              type="text"
+              name="reporterPhone"
+              [(ngModel)]="reporterPhone"
+              class="input input-bordered w-full"
+              placeholder="0712345678"
+            />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Incident Type *</span>
+            </label>
+            <select
+              name="incidentType"
+              [(ngModel)]="incidentType"
+              class="select select-bordered w-full"
+            >
+              <option value="">Select incident type</option>
+              @for (type of incidentTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-control md:col-span-2">
+            <label class="label">
+              <span class="label-text">Title *</span>
+            </label>
+            <input
+              type="text"
+              name="title"
+              [(ngModel)]="title"
+              class="input input-bordered w-full"
+              placeholder="Short incident title"
+            />
+          </div>
+
+          <div class="form-control md:col-span-2">
+            <label class="label">
+              <span class="label-text">Written Statement *</span>
+            </label>
+            <textarea
+              name="description"
+              [(ngModel)]="description"
+              class="textarea textarea-bordered w-full min-h-32"
+              placeholder="Describe what happened"
+            ></textarea>
+          </div>
+
+          <div class="form-control md:col-span-2">
+            <label class="label">
+              <span class="label-text">Incident Location *</span>
+            </label>
+            <input
+              type="text"
+              name="incidentLocation"
+              [(ngModel)]="incidentLocation"
+              class="input input-bordered w-full"
+              placeholder="Example: UFS Library Entrance"
+            />
+          </div>
+
+          <div class="form-control md:col-span-2">
+  <label class="label">
+    <span class="label-text">Evidence Upload Optional</span>
+  </label>
+
+  <input
+    type="file"
+    name="evidenceFile"
+    accept=".jpg,.jpeg,.png,.mp4,.mov,.pdf"
+    class="file-input file-input-bordered w-full"
+    (change)="onEvidenceSelected($event)"
+  />
+
+  <label class="label">
+    <span class="label-text-alt">
+      Accepted formats: JPG, PNG, MP4, MOV, PDF.
+    </span>
+  </label>
+
+  @if (selectedEvidenceFileName) {
+    <p class="text-sm text-base-content/70">
+      Selected file: {{ selectedEvidenceFileName }}
+    </p>
+  }
+</div>
+
+          <div class="md:col-span-2 flex gap-3">
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+              @if (isSaving) {
+                <span class="loading loading-spinner loading-sm"></span>
+                Submitting...
+              } @else {
+                Submit Report
+              }
+            </button>
+            <a routerLink="/track-report" class="btn btn-outline">
+  Track Report
+</a>
+            <a routerLink="/login" class="btn btn-outline">
+              Staff Login
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

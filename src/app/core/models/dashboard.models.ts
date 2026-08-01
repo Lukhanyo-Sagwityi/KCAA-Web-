@@ -52,3 +52,53 @@ export interface RegisterSecurityOfficerRequest {
 export interface UpdateSecurityOfficerStatusRequest {
   isActive: boolean;
 }
+
+export interface DigitalReport {
+  digitalReportId: number;
+  caseNumber: string;
+  reporterFullName: string;
+  reporterEmail: string;
+  reporterPhone: string;
+  incidentType: string;
+  title: string;
+  description: string;
+  incidentLocation: string;
+  evidenceFilePath?: string;
+  caseStatus: string;
+  assignedOfficerId?: number;
+  assignedOfficerName?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CreateDigitalReportRequest {
+  reporterFullName: string;
+  reporterEmail: string;
+  reporterPhone: string;
+  incidentType: string;
+  title: string;
+  description: string;
+  incidentLocation: string;
+  evidenceFile?: File | null;
+}
+
+export interface AssignDigitalReportRequest {
+  assignedOfficerId: number;
+}
+
+export interface UpdateDigitalReportStatusRequest {
+  caseStatus: string;
+}
+
+export interface InvestigationNote {
+  investigationNoteId: number;
+  digitalReportId: number;
+  noteText: string;
+  createdAt: string;
+  officerId: number;
+  officerName: string;
+}
+
+export interface CreateInvestigationNoteRequest {
+  noteText: string;
+}

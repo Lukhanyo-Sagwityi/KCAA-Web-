@@ -1,18 +1,116 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Build output
+**/bin/
+**/obj/
+**/Debug/
+**/Release/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+.idea/
+
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+API/kcaa.db
+API/kcaa.db-shm
+API/kcaa.db-wal
+
+API/wwwroot/uploads/
+API/wwwroot/uploads/evidence/
+
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+
+# Certificates / keys
+*.pfx
+*.pem
+*.key
+*.crt
+
+# Logs
+*.log
+logs/
+Logs/
+
+
+# =========================================================
+# Angular Client
+# =========================================================
 
 # Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+Client/dist/
+Client/tmp/
+Client/out-tsc/
+Client/bazel-out/
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# Angular cache
+Client/.angular/cache/
 
-# IDEs and editors
-.idea/
+# Node modules
+Client/node_modules/
+
+# Node logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Optional package manager files
+.pnpm-store/
+
+# Coverage
+Client/coverage/
+
+# Misc Angular
+Client/.sass-cache/
+Client/connect.lock
+Client/libpeerconnection.log
+Client/testem.log
+Client/typings/
+Client/__screenshots__/
+
+
+node_modules/
+dist/
+tmp/
+out-tsc/
+bazel-out/
+.angular/cache/
+
+
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.history/
+
+
+
 .project
 .classpath
 .c9/
@@ -20,25 +118,14 @@ yarn-error.log
 .settings/
 *.sublime-workspace
 
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/mcp.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
-
-# System files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+
+.env
+.env.local
+.env.development
+.env.production
+.env.test
