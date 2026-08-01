@@ -14,5 +14,7 @@ namespace API.Data
         public DbSet<PanicAlert> PanicAlerts { get; set; }
         public DbSet<Hotspot> Hotspots { get; set; }
         public DbSet<SecurityOfficer> SecurityOfficers { get; set; }
+        public DbSet<DigitalReport> DigitalReports { get; set; }
+        public DbSet<InvestigationNote> InvestigationNotes { get; set; }
     }
 }

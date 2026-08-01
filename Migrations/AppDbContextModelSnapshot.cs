@@ -17,6 +17,67 @@ namespace API.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.10");
 
+            modelBuilder.Entity("API.Models.DigitalReport", b =>
+                {
+                    b.Property<int>("DigitalReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AssignedOfficerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CaseNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CaseStatus")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EvidenceFilePath")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IncidentLocation")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IncidentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReporterEmail")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReporterFullName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReporterPhone")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("DigitalReportId");
+
+                    b.HasIndex("AssignedOfficerId");
+
+                    b.ToTable("DigitalReports");
+                });
+
             modelBuilder.Entity("API.Models.Hotspot", b =>
                 {
                     b.Property<int>("HotspotId")
@@ -50,6 +111,34 @@ namespace API.Migrations
                     b.HasKey("HotspotId");
 
                     b.ToTable("Hotspots");
+                });
+
+            modelBuilder.Entity("API.Models.InvestigationNote", b =>
+                {
+                    b.Property<int>("InvestigationNoteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DigitalReportId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NoteText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SecurityOfficerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("InvestigationNoteId");
+
+                    b.HasIndex("DigitalReportId");
+
+                    b.HasIndex("SecurityOfficerId");
+
+                    b.ToTable("InvestigationNotes");
                 });
 
             modelBuilder.Entity("API.Models.PanicAlert", b =>
@@ -161,6 +250,34 @@ namespace API.Migrations
                     b.HasKey("StudentId");
 
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("API.Models.DigitalReport", b =>
+                {
+                    b.HasOne("API.Models.SecurityOfficer", "AssignedOfficer")
+                        .WithMany()
+                        .HasForeignKey("AssignedOfficerId");
+
+                    b.Navigation("AssignedOfficer");
+                });
+
+            modelBuilder.Entity("API.Models.InvestigationNote", b =>
+                {
+                    b.HasOne("API.Models.DigitalReport", "DigitalReport")
+                        .WithMany()
+                        .HasForeignKey("DigitalReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API.Models.SecurityOfficer", "SecurityOfficer")
+                        .WithMany()
+                        .HasForeignKey("SecurityOfficerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DigitalReport");
+
+                    b.Navigation("SecurityOfficer");
                 });
 
             modelBuilder.Entity("API.Models.PanicAlert", b =>
