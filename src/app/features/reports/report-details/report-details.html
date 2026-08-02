@@ -1,0 +1,301 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h2 class="text-2xl font-bold">Case Details</h2>
+      <p class="text-sm text-base-content/60">
+        View report information, evidence, and investigation notes.
+      </p>
+    </div>
+
+    <a routerLink="/dashboard/reports" class="btn btn-outline btn-sm w-fit">
+      Back to Reports
+    </a>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      <span>{{ successMessage }}</span>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  @if (isLoading) {
+    <div class="flex justify-center py-10">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  } @else if (report) {
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+              <div>
+                <h3 class="card-title text-primary">
+                  {{ report.caseNumber }}
+                </h3>
+
+                <p class="text-sm text-base-content/60">
+                  {{ report.title }}
+                </p>
+              </div>
+
+              <span
+                class="badge"
+                [class.badge-info]="report.caseStatus === 'SUBMITTED'"
+                [class.badge-warning]="report.caseStatus === 'UNDER REVIEW' || report.caseStatus === 'ASSIGNED' || report.caseStatus === 'INVESTIGATING'"
+                [class.badge-success]="report.caseStatus === 'RESOLVED'"
+                [class.badge-neutral]="report.caseStatus === 'CLOSED'"
+              >
+                {{ report.caseStatus }}
+              </span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Incident Type
+                </p>
+                <p class="font-medium">{{ report.incidentType }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Incident Location
+                </p>
+                <p class="font-medium">{{ report.incidentLocation }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Submitted
+                </p>
+                <p class="font-medium">{{ report.createdAt | date:'medium' }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Last Updated
+                </p>
+                <p class="font-medium">
+                  {{ report.updatedAt ? (report.updatedAt | date:'medium') : 'Not updated yet' }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Assigned Officer
+                </p>
+                <p class="font-medium">
+                  {{ report.assignedOfficerName || 'Unassigned' }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Evidence
+                </p>
+
+                @if (report.evidenceFilePath) {
+                  <a
+                    class="btn btn-xs btn-outline mt-1"
+                    [href]="'https://localhost:5001' + report.evidenceFilePath"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open evidence
+                  </a>
+                } @else {
+                  <span class="badge badge-ghost mt-1">
+                    No evidence uploaded
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div>
+              <p class="text-xs uppercase text-base-content/50 mb-2">
+                Written Statement
+              </p>
+              <p class="whitespace-pre-line leading-7">
+                {{ report.description }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h3 class="card-title">Investigation Notes</h3>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Add Note</span>
+              </label>
+
+              <textarea
+                name="newNoteText"
+                [(ngModel)]="newNoteText"
+                class="textarea textarea-bordered min-h-28"
+                placeholder="Write investigation note"
+              ></textarea>
+            </div>
+
+            <button
+              class="btn btn-primary btn-sm w-fit"
+              type="button"
+              [disabled]="isAddingNote"
+              (click)="addNote()"
+            >
+              @if (isAddingNote) {
+                <span class="loading loading-spinner loading-sm"></span>
+                Saving...
+              } @else {
+                Add Note
+              }
+            </button>
+
+            <div class="divider"></div>
+
+            @if (isLoadingNotes) {
+              <div class="flex justify-center py-6">
+                <span class="loading loading-spinner text-primary"></span>
+              </div>
+            } @else {
+              <div class="space-y-3">
+                @for (note of notes; track note.investigationNoteId) {
+                  <div class="rounded-box bg-base-200 p-4">
+                    <p class="whitespace-pre-line text-sm">
+                      {{ note.noteText }}
+                    </p>
+
+                    <p class="mt-2 text-xs text-base-content/60">
+                      Added by {{ note.officerName }} on
+                      {{ note.createdAt | date:'medium' }}
+                    </p>
+                  </div>
+                } @empty {
+                  <p class="text-sm text-base-content/60">
+                    No investigation notes have been added yet.
+                  </p>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      
+      <div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <h3 class="card-title">Case Management</h3>
+
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text">Case Status</span>
+      </label>
+
+      <select
+        name="selectedStatus"
+        [(ngModel)]="selectedStatus"
+        class="select select-bordered w-full"
+      >
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    <button
+      class="btn btn-primary btn-sm w-fit"
+      type="button"
+      [disabled]="isUpdatingStatus"
+      (click)="updateStatus()"
+    >
+      @if (isUpdatingStatus) {
+        <span class="loading loading-spinner loading-sm"></span>
+        Updating...
+      } @else {
+        Update Status
+      }
+    </button>
+
+    <div class="divider"></div>
+
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text">Assigned Officer</span>
+      </label>
+
+      <select
+        name="selectedOfficerId"
+        [(ngModel)]="selectedOfficerId"
+        class="select select-bordered w-full"
+      >
+        <option value="">Select officer</option>
+        @for (officer of officers; track officer.securityOfficerId) {
+          <option [value]="officer.securityOfficerId">
+            {{ officer.fullName }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <button
+      class="btn btn-outline btn-sm w-fit"
+      type="button"
+      [disabled]="isAssigningOfficer"
+      (click)="assignOfficer()"
+    >
+      @if (isAssigningOfficer) {
+        <span class="loading loading-spinner loading-sm"></span>
+        Assigning...
+      } @else {
+        Assign Officer
+      }
+    </button>
+  </div>
+</div>
+
+      <div class="space-y-6">
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h3 class="card-title">Reporter</h3>
+
+            <div class="space-y-3">
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Full Name
+                </p>
+                <p class="font-medium">{{ report.reporterFullName }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Email
+                </p>
+                <p class="font-medium">{{ report.reporterEmail }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase text-base-content/50">
+                  Phone
+                </p>
+                <p class="font-medium">
+                  {{ report.reporterPhone || 'Not provided' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

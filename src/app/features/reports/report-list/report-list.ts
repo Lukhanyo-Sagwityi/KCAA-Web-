@@ -7,10 +7,11 @@ import {
   SecurityOfficer,
   InvestigationNote
 } from '../../../core/models/dashboard.models';
+import {RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-report-list',
-  imports: [FormsModule, DatePipe],
+   imports: [FormsModule, DatePipe, RouterLink],
   templateUrl: './report-list.html',
   styleUrl: './report-list.css'
 })

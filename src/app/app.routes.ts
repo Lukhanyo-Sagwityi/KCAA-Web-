@@ -10,6 +10,7 @@ import { adminGuard } from './core/guards/admin-guard';
 import { ReportList } from './features/reports/report-list/report-list';
 import { PublicReport } from './features/reports/public-report/public-report';
 import { TrackReport } from './features/reports/track-report/track-report';
+import { ReportDetails } from './features/reports/report-details/report-details';
 
 export const routes: Routes = [
   {
@@ -22,12 +23,13 @@ export const routes: Routes = [
     component: Login
   },
   {
-  path: 'report',
-  component: PublicReport
-},{
-  path: 'track-report',
-  component: TrackReport
-},
+    path: 'report',
+    component: PublicReport
+  },
+  {
+    path: 'track-report',
+    component: TrackReport
+  },
   {
     path: 'dashboard',
     component: Dashboard,
@@ -36,20 +38,28 @@ export const routes: Routes = [
       {
         path: '',
         component: Overview
-      },{
-  path: 'panic-alerts',
-  component: PanicAlertList
-},{
-  path: 'reports',
-  component: ReportList
-}, {
-  path: 'hotspots',
-  component: HotspotList
-}, {
-  path: 'officers',
-  component: OfficerList,
-  canActivate: [adminGuard]
-}
+      },
+      {
+        path: 'panic-alerts',
+        component: PanicAlertList
+      },
+      {
+        path: 'reports',
+        component: ReportList
+      },
+      {
+        path: 'reports/:id',
+        component: ReportDetails
+      },
+      {
+        path: 'hotspots',
+        component: HotspotList
+      },
+      {
+        path: 'officers',
+        component: OfficerList,
+        canActivate: [adminGuard]
+      }
     ]
   }
 ];

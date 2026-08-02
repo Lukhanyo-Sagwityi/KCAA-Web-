@@ -13,12 +13,17 @@ export class Overview implements OnInit {
   hotspotCount = 0;
   officerCount = 0;
 
+  totalReportCount = 0;
+  submittedReportCount = 0;
+  investigatingReportCount = 0;
+  resolvedReportCount = 0;
+
   isAdmin = false;
   isLoading = true;
   errorMessage = '';
 
   private completedRequests = 0;
-  private expectedRequests = 2;
+  private expectedRequests = 3;
 
   constructor(
     private dashboardApiService: DashboardApiService,
@@ -29,7 +34,7 @@ export class Overview implements OnInit {
     const user = this.authService.getCurrentUser();
     this.isAdmin = user?.role?.toLowerCase() === 'admin';
 
-    this.expectedRequests = this.isAdmin ? 3 : 2;
+    this.expectedRequests = this.isAdmin ? 4 : 3;
 
     this.loadDashboardStats();
   }
@@ -57,6 +62,27 @@ export class Overview implements OnInit {
       },
       error: () => {
         this.errorMessage = 'Failed to load hotspots.';
+        this.finishRequest();
+      }
+    });
+
+    this.dashboardApiService.getDigitalReports().subscribe({
+      next: (reports) => {
+        this.totalReportCount = reports.length;
+        this.submittedReportCount = reports.filter((report) =>
+          report.caseStatus === 'SUBMITTED'
+        ).length;
+        this.investigatingReportCount = reports.filter((report) =>
+          report.caseStatus === 'INVESTIGATING'
+        ).length;
+        this.resolvedReportCount = reports.filter((report) =>
+          report.caseStatus === 'RESOLVED'
+        ).length;
+
+        this.finishRequest();
+      },
+      error: () => {
+        this.errorMessage = 'Failed to load digital reports.';
         this.finishRequest();
       }
     });

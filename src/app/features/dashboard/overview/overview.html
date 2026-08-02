@@ -9,25 +9,66 @@
     </div>
   }
 
-  <div class="grid gap-6 md:grid-cols-3">
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
     <div class="stat bg-base-100 shadow rounded-box">
       <div class="stat-title">Panic Alerts</div>
-      <div class="stat-value text-primary">{{ panicAlertCount }}</div>
-      <div class="stat-desc">Total recorded alerts</div>
+      <div class="stat-value text-kcaa-accent">{{ panicAlertCount }}</div>
+      <div class="stat-desc">Total emergency alerts</div>
     </div>
 
     <div class="stat bg-base-100 shadow rounded-box">
       <div class="stat-title">Hotspots</div>
-      <div class="stat-value text-warning">{{ hotspotCount }}</div>
-      <div class="stat-desc">Total managed hotspots</div>
+      <div class="stat-value text-kcaa-primary">{{ hotspotCount }}</div>
+      <div class="stat-desc">Managed danger zones</div>
     </div>
 
-   @if (isAdmin) {
-  <div class="stat bg-base-100 shadow rounded-box">
-    <div class="stat-title">Officers</div>
-    <div class="stat-value text-success">{{ officerCount }}</div>
-    <div class="stat-desc">Registered security users</div>
+    <div class="stat bg-base-100 shadow rounded-box">
+      <div class="stat-title">Reports</div>
+      <div class="stat-value text-kcaa-secondary">{{ totalReportCount }}</div>
+      <div class="stat-desc">Submitted digital cases</div>
+    </div>
+
+    @if (isAdmin) {
+      <div class="stat bg-base-100 shadow rounded-box">
+        <div class="stat-title">Officers</div>
+        <div class="stat-value text-success">{{ officerCount }}</div>
+        <div class="stat-desc">Registered security users</div>
+      </div>
+    }
   </div>
-}
+
+  <div class="mt-6 grid gap-6 md:grid-cols-3">
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h3 class="card-title text-sm text-base-content/60">
+          Submitted Cases
+        </h3>
+        <p class="text-3xl font-bold text-info">
+          {{ submittedReportCount }}
+        </p>
+      </div>
+    </div>
+
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h3 class="card-title text-sm text-base-content/60">
+          Investigating Cases
+        </h3>
+        <p class="text-3xl font-bold text-warning">
+          {{ investigatingReportCount }}
+        </p>
+      </div>
+    </div>
+
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h3 class="card-title text-sm text-base-content/60">
+          Resolved Cases
+        </h3>
+        <p class="text-3xl font-bold text-success">
+          {{ resolvedReportCount }}
+        </p>
+      </div>
+    </div>
   </div>
 }

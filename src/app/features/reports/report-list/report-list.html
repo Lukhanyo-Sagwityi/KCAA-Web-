@@ -58,30 +58,40 @@
                   {{ report.reporterPhone }}
                 </div>
               </td>
+<td>
+  <div class="font-semibold">{{ report.title }}</div>
 
-              <td>
-                <div class="font-semibold">{{ report.title }}</div>
-                <div class="text-xs text-base-content/60">
-                  {{ report.incidentType }}
-                </div>
-                <div class="text-xs text-base-content/60 max-w-xs truncate">
-                  {{ report.description }}
-                </div>
-              </td>
+  <div class="text-xs text-base-content/60">
+    {{ report.incidentType }}
+  </div>
 
-              <td>
-                <div>{{ report.incidentLocation }}</div>
-               @if (report.evidenceFilePath) {
-  <a
-    class="link link-primary text-xs"
-    [href]="'https://localhost:5001' + report.evidenceFilePath"
-    target="_blank"
-  >
-    View evidence
-  </a>
-}
-              </td>
+  <div class="text-xs text-base-content/60 max-w-xs truncate">
+    {{ report.description }}
+  </div>
 
+  <div class="mt-2">
+    @if (report.evidenceFilePath) {
+      <div class="flex flex-col gap-2">
+        <span class="badge badge-info w-fit">
+          Evidence uploaded
+        </span>
+
+        <a
+          class="btn btn-xs btn-outline w-fit"
+          [href]="'https://localhost:5001' + report.evidenceFilePath"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open evidence
+        </a>
+      </div>
+    } @else {
+      <span class="badge badge-ghost">
+        No evidence
+      </span>
+    }
+  </div>
+</td>
               <td>
                 <span
                   class="badge"
@@ -126,6 +136,12 @@
       </option>
     }
   </select>
+  <a
+  class="btn btn-sm btn-primary"
+  [routerLink]="['/dashboard/reports', report.digitalReportId]"
+>
+  View case
+</a>
 
   <button
     class="btn btn-sm btn-outline"

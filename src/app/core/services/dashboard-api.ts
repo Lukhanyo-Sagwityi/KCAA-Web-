@@ -124,4 +124,9 @@ addInvestigationNote(
     request
   );
 }
+getDigitalReportById(digitalReportId: number): Observable<DigitalReport> {
+  return this.http.get<DigitalReport>(
+    `${this.apiBaseUrl}/DigitalReports/${digitalReportId}`
+  );
+}
 }
