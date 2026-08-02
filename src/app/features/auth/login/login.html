@@ -1,61 +1,208 @@
-<div class="min-h-screen bg-base-200 flex items-center justify-center px-4">
-  <div class="card w-full max-w-md bg-base-100 shadow-xl">
-    <div class="card-body">
-      <div class="text-center mb-4">
-        <h1 class="text-3xl font-bold text-primary">KCAA Dashboard</h1>
-        <p class="text-sm text-base-content/70 mt-2">
-          Security officer and admin login
-        </p>
+<div class="min-h-screen bg-kcaa-secondary text-white flex flex-col">
+  <header class="border-b border-white/10 bg-kcaa-secondary/95">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a routerLink="/login" class="flex items-center gap-3">
+        <div class="h-12 w-12 rounded-xl border border-white/20 bg-white/10 flex items-center justify-center">
+          <svg
+            class="h-7 w-7 text-kcaa-accent"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3L4.5 6v5.5c0 4.7 3.1 8.8 7.5 9.5 4.4-.7 7.5-4.8 7.5-9.5V6L12 3z" />
+            <path d="M9 12h6" />
+            <path d="M12 9v6" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-3xl font-bold tracking-wide">KCAA</h1>
+          <p class="text-xs uppercase tracking-[0.25em] text-white/60">
+            Crime Alert & Awareness
+          </p>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-3">
+        <a
+          routerLink="/report"
+          class="hidden sm:inline-flex items-center rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/90 hover:bg-white/10 transition"
+        >
+          Report Incident
+        </a>
+
+        <a
+          routerLink="/track-report"
+          class="hidden sm:inline-flex items-center rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/90 hover:bg-white/10 transition"
+        >
+          Track Report
+        </a>
+
+        <a
+          routerLink="/login"
+          class="inline-flex items-center rounded-lg bg-kcaa-accent px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-950/30 hover:bg-red-700 transition"
+        >
+          Login
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(30,58,138,0.55),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(220,38,38,0.25),transparent_30%)]"></div>
+
+    <section class="relative max-w-7xl mx-auto px-6 py-12 lg:py-20 grid lg:grid-cols-2 gap-10 items-center">
+      <div class="hidden lg:block">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center rounded-full border border-kcaa-accent/40 bg-kcaa-accent/10 px-4 py-2 text-sm text-red-100 mb-6">
+            Campus security command portal
+          </div>
+
+          <h2 class="text-5xl font-bold leading-tight">
+            Secure access for
+            <span class="text-kcaa-accent">crime response</span>
+            and case monitoring.
+          </h2>
+
+          <p class="mt-5 text-white/70 text-lg leading-8">
+            Authorized security personnel can monitor panic alerts, manage hotspots,
+            review digital reports, assign cases, and update investigations.
+          </p>
+
+          <div class="mt-8 grid grid-cols-3 gap-4">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+              <p class="text-2xl font-bold text-kcaa-accent">24/7</p>
+              <p class="text-sm text-white/60">Response readiness</p>
+            </div>
+
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+              <p class="text-2xl font-bold text-white">GPS</p>
+              <p class="text-sm text-white/60">Panic alert location</p>
+            </div>
+
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+              <p class="text-2xl font-bold text-white">RBAC</p>
+              <p class="text-sm text-white/60">Role-based access</p>
+            </div>
+          </div>
+        </div>
       </div>
 
-    <form class="space-y-4" (ngSubmit)="login()">
-  <div class="form-control">
-    <label class="label">
-      <span class="label-text">Email address</span>
-    </label>
-    <input
-      type="email"
-      name="email"
-      [(ngModel)]="email"
-      placeholder="admin@kcaa.co.za"
-      class="input input-bordered w-full"
-    />
-  </div>
+      <div class="w-full max-w-md mx-auto">
+        <div class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40">
+          <div class="p-8">
+            <div class="text-center mb-6">
+              <div class="mx-auto mb-4 h-16 w-16 rounded-2xl bg-kcaa-secondary flex items-center justify-center shadow-lg">
+                <svg
+                  class="h-9 w-9 text-kcaa-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 3L5 6v5c0 4.4 2.9 8.2 7 9 4.1-.8 7-4.6 7-9V6l-7-3z" />
+                  <path d="M9.5 11.5V10a2.5 2.5 0 0 1 5 0v1.5" />
+                  <path d="M8.5 11.5h7v5h-7z" />
+                </svg>
+              </div>
 
-  <div class="form-control">
-    <label class="label">
-      <span class="label-text">Password</span>
-    </label>
-    <input
-      type="password"
-      name="password"
-      [(ngModel)]="password"
-      placeholder="Enter password"
-      class="input input-bordered w-full"
-    />
-  </div>
+              <h2 class="text-3xl font-bold text-kcaa-primary">
+                Security Login
+              </h2>
 
-  @if (errorMessage) {
-    <div class="alert alert-error text-sm">
-      <span>{{ errorMessage }}</span>
-    </div>
-  }
+              <p class="text-sm text-slate-500 mt-2">
+                Authorized admin and officer access only.
+              </p>
+            </div>
 
-  <button type="submit" class="btn btn-primary w-full" [disabled]="isLoading">
-    @if (isLoading) {
-      <span class="loading loading-spinner loading-sm"></span>
-      Logging in...
-    } @else {
-      Login
-    }
-  </button>
-</form>
+            @if (errorMessage) {
+              <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {{ errorMessage }}
+              </div>
+            }
 
-      <div class="divider">KCAA</div>
+            <form class="space-y-5" (ngSubmit)="login()">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                  Email address
+                </label>
 
-      <p class="text-xs text-center text-base-content/60">
-        Kovsie Crime Alert Application admin portal
+                <input
+                  type="email"
+                  name="email"
+                  [(ngModel)]="email"
+                  placeholder="admin@kcaa.co.za"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                  Password
+                </label>
+
+                <input
+                  type="password"
+                  name="password"
+                  [(ngModel)]="password"
+                  placeholder="Enter your password"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full rounded-lg bg-kcaa-accent px-5 py-3 font-semibold text-white shadow-lg shadow-red-900/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+                [disabled]="isLoading"
+              >
+                @if (isLoading) {
+                  <span class="loading loading-spinner loading-sm"></span>
+                  Logging in...
+                } @else {
+                  Login
+                }
+              </button>
+            </form>
+
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <a
+                routerLink="/report"
+                class="rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+              >
+                Submit Report
+              </a>
+
+              <a
+                routerLink="/track-report"
+                class="rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+              >
+                Track Report
+              </a>
+            </div>
+
+            <p class="mt-6 text-center text-xs text-slate-500">
+              KCAA Security Portal. Protected access for authorized personnel.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 bg-kcaa-secondary px-6 py-6">
+    <div class="max-w-7xl mx-auto flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <p class="text-sm text-white/60">
+        Working together for a safer campus.
+      </p>
+
+      <p class="text-sm text-white/40">
+        &copy; 2026 KCAA Crime Alert & Awareness. All rights reserved.
       </p>
     </div>
-  </div>
+  </footer>
 </div>

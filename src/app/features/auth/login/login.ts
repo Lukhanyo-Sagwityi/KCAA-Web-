@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
@@ -43,7 +43,7 @@ export class Login {
         this.isLoading = false;
 
         if (error.status === 401) {
-          this.errorMessage = 'Invalid email or password.';
+          this.errorMessage = 'Invalid email or password, or this account is disabled.';
           return;
         }
 

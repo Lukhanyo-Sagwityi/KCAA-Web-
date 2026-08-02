@@ -1,113 +1,234 @@
-<div class="min-h-screen bg-base-200 px-4 py-10">
-  <div class="max-w-2xl mx-auto">
-    <div class="mb-6 text-center">
-      <h1 class="text-3xl font-bold text-primary">Track Your Report</h1>
-      <p class="text-sm text-base-content/70 mt-2">
-        Enter your case number and email address to check the report status.
-      </p>
+<div class="min-h-screen bg-kcaa-secondary text-white flex flex-col">
+  <header class="border-b border-white/10 bg-kcaa-secondary/95">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a routerLink="/login" class="flex items-center gap-3">
+        <div class="h-12 w-12 rounded-xl border border-white/20 bg-white/10 flex items-center justify-center">
+          <svg
+            class="h-7 w-7 text-kcaa-accent"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3L4.5 6v5.5c0 4.7 3.1 8.8 7.5 9.5 4.4-.7 7.5-4.8 7.5-9.5V6L12 3z" />
+            <path d="M9 12h6" />
+            <path d="M12 9v6" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-3xl font-bold tracking-wide">KCAA</h1>
+          <p class="text-xs uppercase tracking-[0.25em] text-white/60">
+            Crime Alert & Awareness
+          </p>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-3">
+        <a
+          routerLink="/report"
+          class="hidden sm:inline-flex rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/90 hover:bg-white/10 transition"
+        >
+          Report Incident
+        </a>
+
+        <a
+          routerLink="/track-report"
+          class="hidden sm:inline-flex rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/15 transition"
+        >
+          Track Report
+        </a>
+
+        <a
+          routerLink="/login"
+          class="rounded-lg bg-kcaa-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition"
+        >
+          Staff Login
+        </a>
+      </nav>
     </div>
+  </header>
 
-    @if (errorMessage) {
-      <div class="alert alert-error mb-6">
-        <span>{{ errorMessage }}</span>
+  <main class="flex-1 relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(30,58,138,0.55),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(220,38,38,0.25),transparent_30%)]"></div>
+
+    <section class="relative max-w-3xl mx-auto px-6 py-12">
+      <div class="mb-8 text-center">
+        <div class="inline-flex items-center rounded-full border border-kcaa-accent/40 bg-kcaa-accent/10 px-4 py-2 text-sm text-red-100 mb-4">
+          Case status tracking
+        </div>
+
+        <h1 class="text-4xl font-bold">Track Your Report</h1>
+
+        <p class="text-white/70 mt-3">
+          Enter your case number and email address to check your report status.
+        </p>
       </div>
-    }
 
-    <div class="card bg-base-100 shadow-xl mb-6">
-      <div class="card-body">
-        <form class="space-y-4" (ngSubmit)="trackReport()">
-          <div class="form-control">
-            <label class="label">
-              <span class="label-text">Case Number</span>
-            </label>
-            <input
-              type="text"
-              name="caseNumber"
-              [(ngModel)]="caseNumber"
-              class="input input-bordered w-full"
-              placeholder="KCAA-2026-000001"
-            />
-          </div>
+      @if (errorMessage) {
+        <div class="mb-6 rounded-xl border border-red-400/30 bg-red-500/15 p-4 text-red-100">
+          {{ errorMessage }}
+        </div>
+      }
 
-          <div class="form-control">
-            <label class="label">
-              <span class="label-text">Email Address</span>
-            </label>
-            <input
-              type="email"
-              name="email"
-              [(ngModel)]="email"
-              class="input input-bordered w-full"
-              placeholder="your@email.com"
-            />
-          </div>
+      <div class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40 mb-6">
+        <div class="p-8">
+          <form class="space-y-5" (ngSubmit)="trackReport()">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">
+                Case Number
+              </label>
 
-          <div class="flex gap-3">
-            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
-              @if (isLoading) {
-                <span class="loading loading-spinner loading-sm"></span>
-                Checking...
-              } @else {
-                Track Report
-              }
-            </button>
+              <input
+                type="text"
+                name="caseNumber"
+                [(ngModel)]="caseNumber"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                placeholder="KCAA-2026-000001"
+              />
+            </div>
 
-            <a routerLink="/report" class="btn btn-outline">
-              Submit Report
-            </a>
-          </div>
-        </form>
-      </div>
-    </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">
+                Email Address
+              </label>
 
-    @if (report) {
-      <div class="card bg-base-100 shadow-xl">
-        <div class="card-body">
-          <h2 class="card-title">Case Status</h2>
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="email"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                placeholder="your@email.com"
+              />
+            </div>
 
-          <div class="space-y-2">
-            <p>
-              <span class="font-semibold">Case Number:</span>
-              {{ report.caseNumber }}
-            </p>
-
-            <p>
-              <span class="font-semibold">Title:</span>
-              {{ report.title }}
-            </p>
-
-            <p>
-              <span class="font-semibold">Incident Type:</span>
-              {{ report.incidentType }}
-            </p>
-
-            <p>
-              <span class="font-semibold">Status:</span>
-              <span
-                class="badge"
-                [class.badge-info]="report.caseStatus === 'SUBMITTED'"
-                [class.badge-warning]="report.caseStatus === 'UNDER REVIEW' || report.caseStatus === 'ASSIGNED' || report.caseStatus === 'INVESTIGATING'"
-                [class.badge-success]="report.caseStatus === 'RESOLVED'"
-                [class.badge-neutral]="report.caseStatus === 'CLOSED'"
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button
+                type="submit"
+                class="rounded-lg bg-kcaa-accent px-5 py-3 font-semibold text-white hover:bg-red-700 transition disabled:opacity-70"
+                [disabled]="isLoading"
               >
-                {{ report.caseStatus }}
-              </span>
-            </p>
+                @if (isLoading) {
+                  <span class="loading loading-spinner loading-sm"></span>
+                  Checking...
+                } @else {
+                  Track Report
+                }
+              </button>
 
-            <p>
-              <span class="font-semibold">Submitted:</span>
-              {{ report.createdAt | date:'medium' }}
-            </p>
-
-            @if (report.updatedAt) {
-              <p>
-                <span class="font-semibold">Last Updated:</span>
-                {{ report.updatedAt | date:'medium' }}
-              </p>
-            }
-          </div>
+              <a
+                routerLink="/report"
+                class="rounded-lg border border-slate-300 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-100 transition"
+              >
+                Submit Report
+              </a>
+            </div>
+          </form>
         </div>
       </div>
-    }
-  </div>
+
+      @if (report) {
+        <div class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40">
+          <div class="p-8">
+            <div class="mb-5">
+              <h2 class="text-2xl font-bold text-kcaa-primary">
+                Case Status
+              </h2>
+
+              <p class="text-sm text-slate-500 mt-1">
+                Current information linked to your submitted report.
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs uppercase tracking-wide text-slate-500">
+                  Case Number
+                </p>
+                <p class="font-semibold text-slate-900">
+                  {{ report.caseNumber }}
+                </p>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">
+                    Title
+                  </p>
+                  <p class="font-semibold text-slate-900">
+                    {{ report.title }}
+                  </p>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">
+                    Incident Type
+                  </p>
+                  <p class="font-semibold text-slate-900">
+                    {{ report.incidentType }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs uppercase tracking-wide text-slate-500 mb-2">
+                  Status
+                </p>
+
+                <span
+                  class="inline-flex rounded-full px-3 py-1 text-sm font-semibold"
+                  [class.bg-blue-100]="report.caseStatus === 'SUBMITTED'"
+                  [class.text-blue-800]="report.caseStatus === 'SUBMITTED'"
+                  [class.bg-yellow-100]="report.caseStatus === 'UNDER REVIEW' || report.caseStatus === 'ASSIGNED' || report.caseStatus === 'INVESTIGATING'"
+                  [class.text-yellow-800]="report.caseStatus === 'UNDER REVIEW' || report.caseStatus === 'ASSIGNED' || report.caseStatus === 'INVESTIGATING'"
+                  [class.bg-green-100]="report.caseStatus === 'RESOLVED'"
+                  [class.text-green-800]="report.caseStatus === 'RESOLVED'"
+                  [class.bg-slate-200]="report.caseStatus === 'CLOSED'"
+                  [class.text-slate-800]="report.caseStatus === 'CLOSED'"
+                >
+                  {{ report.caseStatus }}
+                </span>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">
+                    Submitted
+                  </p>
+                  <p class="font-semibold text-slate-900">
+                    {{ report.createdAt | date:'medium' }}
+                  </p>
+                </div>
+
+                @if (report.updatedAt) {
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p class="text-xs uppercase tracking-wide text-slate-500">
+                      Last Updated
+                    </p>
+                    <p class="font-semibold text-slate-900">
+                      {{ report.updatedAt | date:'medium' }}
+                    </p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 bg-kcaa-secondary px-6 py-6">
+    <div class="max-w-7xl mx-auto flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <p class="text-sm text-white/60">
+        Working together for a safer campus.
+      </p>
+
+      <p class="text-sm text-white/40">
+        &copy; 2026 KCAA Crime Alert & Awareness. All rights reserved.
+      </p>
+    </div>
+  </footer>
 </div>
