@@ -104,8 +104,11 @@ createDigitalReport(request: CreateDigitalReportRequest): Observable<any> {
   return this.http.post(`${this.apiBaseUrl}/DigitalReports`, formData);
 }
 trackDigitalReport(caseNumber: string, email: string): Observable<any> {
+  const encodedCaseNumber = encodeURIComponent(caseNumber);
+  const encodedEmail = encodeURIComponent(email);
+
   return this.http.get(
-    `${this.apiBaseUrl}/DigitalReports/track/${caseNumber}?email=${email}`
+    `${this.apiBaseUrl}/DigitalReports/track/${encodedCaseNumber}?email=${encodedEmail}`
   );
 }
 

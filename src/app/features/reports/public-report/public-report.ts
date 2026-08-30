@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
+import { CreateDigitalReportRequest } from '../../../core/models/dashboard.models';
 
 @Component({
   selector: 'app-public-report',
@@ -51,48 +52,86 @@ export class PublicReport {
   }
 
   submitReport(): void {
-    this.errorMessage = '';
     this.successMessage = '';
+    this.errorMessage = '';
     this.caseNumber = '';
 
+    const fullName = this.reporterFullName.trim();
+    const email = this.reporterEmail.trim();
+    const phone = this.reporterPhone.trim();
+    const selectedIncidentType = this.incidentType.trim();
+    const reportTitle = this.title.trim();
+    const writtenStatement = this.description.trim();
+    const location = this.incidentLocation.trim();
+
     if (
-      !this.reporterFullName.trim() ||
-      !this.reporterEmail.trim() ||
-      !this.incidentType.trim() ||
-      !this.title.trim() ||
-      !this.description.trim() ||
-      !this.incidentLocation.trim()
+      !fullName ||
+      !email ||
+      !selectedIncidentType ||
+      !reportTitle ||
+      !writtenStatement ||
+      !location
     ) {
-      this.errorMessage = 'Please complete all required fields.';
+      this.errorMessage = 'Please complete all required fields before submitting your report.';
       return;
     }
 
+    if (!this.isValidEmail(email)) {
+      this.errorMessage = 'Please enter a valid email address.';
+      return;
+    }
+
+    if (phone && !this.isValidPhoneNumber(phone)) {
+      this.errorMessage = 'Please enter a valid phone number or leave the phone field empty.';
+      return;
+    }
+
+    const request: CreateDigitalReportRequest = {
+      reporterFullName: fullName,
+      reporterEmail: email,
+      reporterPhone: phone,
+      incidentType: selectedIncidentType,
+      title: reportTitle,
+      description: writtenStatement,
+      incidentLocation: location,
+      evidenceFile: this.evidenceFile
+    };
+
     this.isSaving = true;
 
-    this.dashboardApiService.createDigitalReport({
-      reporterFullName: this.reporterFullName.trim(),
-      reporterEmail: this.reporterEmail.trim().toLowerCase(),
-      reporterPhone: this.reporterPhone.trim(),
-      incidentType: this.incidentType.trim(),
-      title: this.title.trim(),
-      description: this.description.trim(),
-      incidentLocation: this.incidentLocation.trim(),
-      evidenceFile: this.evidenceFile
-    }).subscribe({
-      next: (response) => {
-        this.successMessage = 'Report submitted successfully.';
-        this.caseNumber = response.caseNumber;
+    this.dashboardApiService.createDigitalReport(request).subscribe({
+      next: (response: any) => {
+        this.successMessage = response.message || 'Report submitted successfully.';
+        this.caseNumber = response.caseNumber || '';
+
         this.resetForm();
         this.isSaving = false;
       },
-      error: () => {
-        this.errorMessage = 'Failed to submit report. Please try again.';
+      error: (error) => {
+        console.error(error);
+
+        if (typeof error?.error === 'string') {
+          this.errorMessage = error.error;
+        } else if (error?.error?.message) {
+          this.errorMessage = error.error.message;
+        } else {
+          this.errorMessage = 'Unable to submit your report right now. Please try again.';
+        }
+
         this.isSaving = false;
       }
     });
   }
 
-  resetForm(): void {
+  private isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  private isValidPhoneNumber(phone: string): boolean {
+    return /^[0-9+\s()-]{7,20}$/.test(phone);
+  }
+
+  private resetForm(): void {
     this.reporterFullName = '';
     this.reporterEmail = '';
     this.reporterPhone = '';
