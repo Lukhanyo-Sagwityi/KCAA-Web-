@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
 import { CreateDigitalReportRequest } from '../../../core/models/dashboard.models';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-public-report',
@@ -23,8 +24,6 @@ export class PublicReport {
   selectedEvidenceFileName = '';
 
   isSaving = false;
-  errorMessage = '';
-  successMessage = '';
   caseNumber = '';
 
   readonly incidentTypes = [
@@ -36,7 +35,10 @@ export class PublicReport {
     'Other'
   ];
 
-  constructor(private dashboardApiService: DashboardApiService) {}
+  constructor(
+    private dashboardApiService: DashboardApiService,
+    private toastService: ToastService
+  ) {}
 
   onEvidenceSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -52,8 +54,6 @@ export class PublicReport {
   }
 
   submitReport(): void {
-    this.successMessage = '';
-    this.errorMessage = '';
     this.caseNumber = '';
 
     const fullName = this.reporterFullName.trim();
@@ -72,17 +72,21 @@ export class PublicReport {
       !writtenStatement ||
       !location
     ) {
-      this.errorMessage = 'Please complete all required fields before submitting your report.';
+      this.toastService.error(
+        'Please complete all required fields before submitting your report.'
+      );
       return;
     }
 
     if (!this.isValidEmail(email)) {
-      this.errorMessage = 'Please enter a valid email address.';
+      this.toastService.error('Please enter a valid email address.');
       return;
     }
 
     if (phone && !this.isValidPhoneNumber(phone)) {
-      this.errorMessage = 'Please enter a valid phone number or leave the phone field empty.';
+      this.toastService.error(
+        'Please enter a valid phone number or leave the phone field empty.'
+      );
       return;
     }
 
@@ -101,23 +105,34 @@ export class PublicReport {
 
     this.dashboardApiService.createDigitalReport(request).subscribe({
       next: (response: any) => {
-        this.successMessage = response.message || 'Report submitted successfully.';
         this.caseNumber = response.caseNumber || '';
+
+        if (this.caseNumber) {
+          this.toastService.success(
+            `Report submitted successfully. Case number: ${this.caseNumber}`
+          );
+        } else {
+          this.toastService.success(
+            'Report submitted successfully.'
+          );
+        }
 
         this.resetForm();
         this.isSaving = false;
       },
+
       error: (error) => {
         console.error(error);
 
+        let message = 'Unable to submit your report right now. Please try again.';
+
         if (typeof error?.error === 'string') {
-          this.errorMessage = error.error;
+          message = error.error;
         } else if (error?.error?.message) {
-          this.errorMessage = error.error.message;
-        } else {
-          this.errorMessage = 'Unable to submit your report right now. Please try again.';
+          message = error.error.message;
         }
 
+        this.toastService.error(message);
         this.isSaving = false;
       }
     });

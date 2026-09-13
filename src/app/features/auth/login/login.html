@@ -119,13 +119,7 @@
                 Authorized admin and officer access only.
               </p>
             </div>
-
-            @if (errorMessage) {
-              <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {{ errorMessage }}
-              </div>
-            }
-
+            
             <form class="space-y-5" (ngSubmit)="login()">
               <div>
                 <label class="block text-sm font-medium text-slate-700 mb-2">
@@ -136,7 +130,7 @@
                   type="email"
                   name="email"
                   [(ngModel)]="email"
-                  placeholder="admin@kcaa.co.za"
+                  placeholder="Enter your email"
                   class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
                 />
               </div>

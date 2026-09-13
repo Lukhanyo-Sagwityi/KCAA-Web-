@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
 import { SecurityOfficer } from '../../../core/models/dashboard.models';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-officer-list',
@@ -11,10 +12,9 @@ import { SecurityOfficer } from '../../../core/models/dashboard.models';
 })
 export class OfficerList implements OnInit {
   officers: SecurityOfficer[] = [];
+
   isLoading = true;
   isSaving = false;
-  errorMessage = '';
-  successMessage = '';
 
   fullName = '';
   email = '';
@@ -23,7 +23,10 @@ export class OfficerList implements OnInit {
 
   readonly roles = ['Officer', 'Admin'];
 
-  constructor(private dashboardApiService: DashboardApiService) {}
+  constructor(
+    private dashboardApiService: DashboardApiService,
+    private toastService: ToastService
+  ) {}
 
   ngOnInit(): void {
     this.loadOfficers();
@@ -31,31 +34,35 @@ export class OfficerList implements OnInit {
 
   loadOfficers(): void {
     this.isLoading = true;
-    this.errorMessage = '';
 
     this.dashboardApiService.getSecurityOfficers().subscribe({
       next: (officers) => {
         this.officers = officers;
         this.isLoading = false;
       },
-      error: () => {
-        this.errorMessage = 'Failed to load security officers.';
+
+      error: (error) => {
+        console.error(error);
+
+        this.toastService.error(
+          'Failed to load security officers.'
+        );
+
         this.isLoading = false;
       }
     });
   }
 
   registerOfficer(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
-
     if (
       !this.fullName.trim() ||
       !this.email.trim() ||
       !this.password.trim() ||
       !this.role
     ) {
-      this.errorMessage = 'All officer fields are required.';
+      this.toastService.error(
+        'All officer fields are required.'
+      );
       return;
     }
 
@@ -67,37 +74,58 @@ export class OfficerList implements OnInit {
       password: this.password,
       role: this.role
     }).subscribe({
-      next: () => {
-        this.successMessage = 'Security officer registered successfully.';
+      next: (response) => {
+        this.toastService.success(
+          response.message || 'Officer registered successfully.'
+        );
+
         this.resetForm();
-        this.loadOfficers();
         this.isSaving = false;
+        this.loadOfficers();
       },
+
       error: (error) => {
-        this.errorMessage =
-          error.error || 'Failed to register security officer.';
+        console.error(error);
+
+        let message =
+          'Failed to register security officer.';
+
+        if (typeof error?.error === 'string') {
+          message = error.error;
+        } else if (error?.error?.message) {
+          message = error.error.message;
+        }
+
+        this.toastService.error(message);
+
         this.isSaving = false;
       }
     });
   }
 
   updateStatus(officer: SecurityOfficer): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    const action = officer.isActive
+      ? 'deactivated'
+      : 'activated';
 
     this.dashboardApiService.updateSecurityOfficerStatus(
       officer.securityOfficerId,
       { isActive: !officer.isActive }
     ).subscribe({
       next: () => {
-        this.successMessage = officer.isActive
-          ? 'Security officer deactivated successfully.'
-          : 'Security officer activated successfully.';
+        this.toastService.success(
+          `Officer ${action} successfully.`
+        );
 
         this.loadOfficers();
       },
-      error: () => {
-        this.errorMessage = 'Failed to update officer status.';
+
+      error: (error) => {
+        console.error(error);
+
+        this.toastService.error(
+          'Unable to update officer right now.'
+        );
       }
     });
   }

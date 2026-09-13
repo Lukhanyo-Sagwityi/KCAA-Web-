@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -13,18 +14,16 @@ export class Login {
   email = '';
   password = '';
   isLoading = false;
-  errorMessage = '';
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService
   ) {}
 
   login(): void {
-    this.errorMessage = '';
-
     if (!this.email.trim() || !this.password.trim()) {
-      this.errorMessage = 'Email and password are required.';
+      this.toastService.error('Email and password are required.');
       return;
     }
 
@@ -36,18 +35,22 @@ export class Login {
     }).subscribe({
       next: (response) => {
         this.authService.saveSession(response);
+
+        this.toastService.success('Login successful.');
+
         this.isLoading = false;
+
         this.router.navigate(['/dashboard']);
       },
+
       error: (error) => {
+        console.error(error);
+
+        this.toastService.error(
+          'Invalid email or password, or this account is disabled.'
+        );
+
         this.isLoading = false;
-
-        if (error.status === 401) {
-          this.errorMessage = 'Invalid email or password, or this account is disabled.';
-          return;
-        }
-
-        this.errorMessage = 'Login failed. Please try again later.';
       }
     });
   }

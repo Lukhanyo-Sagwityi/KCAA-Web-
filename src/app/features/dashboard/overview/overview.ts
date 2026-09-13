@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
 import { AuthService } from '../../../core/services/auth';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-overview',
@@ -20,14 +21,14 @@ export class Overview implements OnInit {
 
   isAdmin = false;
   isLoading = true;
-  errorMessage = '';
 
   private completedRequests = 0;
   private expectedRequests = 3;
 
   constructor(
     private dashboardApiService: DashboardApiService,
-    private authService: AuthService
+    private authService: AuthService, 
+      private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -41,7 +42,6 @@ export class Overview implements OnInit {
 
   loadDashboardStats(): void {
     this.isLoading = true;
-    this.errorMessage = '';
     this.completedRequests = 0;
 
     this.dashboardApiService.getPanicAlerts().subscribe({
@@ -49,9 +49,13 @@ export class Overview implements OnInit {
         this.panicAlertCount = alerts.length;
         this.finishRequest();
       },
-      error: () => {
-        this.errorMessage = 'Failed to load panic alerts.';
-        this.finishRequest();
+      error: (error) => { 
+       console.error(error);
+  this.toastService.error(
+    'Failed to load panic alerts.'
+  );
+
+  this.finishRequest();
       }
     });
 
@@ -60,10 +64,15 @@ export class Overview implements OnInit {
         this.hotspotCount = hotspots.length;
         this.finishRequest();
       },
-      error: () => {
-        this.errorMessage = 'Failed to load hotspots.';
-        this.finishRequest();
+      error: (error) => {
+          console.error(error);
+
+  this.toastService.error(
+    'Failed to load panic hotspots.'
+  );
+this.finishRequest();
       }
+  
     });
 
     this.dashboardApiService.getDigitalReports().subscribe({
@@ -81,8 +90,12 @@ export class Overview implements OnInit {
 
         this.finishRequest();
       },
-      error: () => {
-        this.errorMessage = 'Failed to load digital reports.';
+      error: (error) => {
+          console.error(error);
+
+  this.toastService.error(
+    'Failed to load digital reports.'
+  );
         this.finishRequest();
       }
     });
@@ -93,8 +106,9 @@ export class Overview implements OnInit {
           this.officerCount = officers.length;
           this.finishRequest();
         },
-        error: () => {
-          this.errorMessage = 'Failed to load officers.';
+        error: (error) => {
+          console.error(error);
+          this.toastService.error('Failed to load security officers.');
           this.finishRequest();
         }
       });

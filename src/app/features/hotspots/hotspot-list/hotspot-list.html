@@ -20,18 +20,6 @@
     </div>
   </div>
 
-  @if (successMessage) {
-    <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-      {{ successMessage }}
-    </div>
-  }
-
-  @if (errorMessage) {
-    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-      {{ errorMessage }}
-    </div>
-  }
-
   <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="border-b border-slate-200 px-6 py-4">
       <h3 class="text-lg font-bold text-slate-900">
@@ -55,7 +43,7 @@
             name="title"
             [(ngModel)]="title"
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-            placeholder="Main Gate Area"
+            placeholder="Enter hotspot title"
           />
         </div>
 
@@ -83,7 +71,7 @@
             name="latitude"
             [(ngModel)]="latitude"
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-            placeholder="-29.1211"
+            placeholder="e.g -1.2921"
           />
         </div>
 
@@ -98,7 +86,7 @@
             name="longitude"
             [(ngModel)]="longitude"
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-            placeholder="26.2140"
+            placeholder="e.g 36.8219"
           />
         </div>
 

@@ -1,0 +1,21 @@
+<div class="toast toast-top toast-end z-50">
+  @for (toast of toastService.toasts; track toast.id) {
+    <div
+      class="alert shadow-lg"
+      [class.alert-success]="toast.type === 'success'"
+      [class.alert-error]="toast.type === 'error'"
+      [class.alert-info]="toast.type === 'info'"
+      [class.alert-warning]="toast.type === 'warning'"
+    >
+      <span>{{ toast.message }}</span>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs"
+        (click)="toastService.remove(toast.id)"
+      >
+        Close
+      </button>
+    </div>
+  }
+</div>

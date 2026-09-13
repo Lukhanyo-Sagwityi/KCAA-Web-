@@ -1,11 +1,13 @@
+import { DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-track-report',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DatePipe],
   templateUrl: './track-report.html',
   styleUrl: './track-report.css'
 })
@@ -16,53 +18,71 @@ export class TrackReport {
   report: any = null;
 
   isLoading = false;
-  errorMessage = '';
 
-  constructor(private dashboardApiService: DashboardApiService) {}
+  constructor(
+    private dashboardApiService: DashboardApiService,
+    private toastService: ToastService
+  ) {}
 
   trackReport(): void {
-    this.errorMessage = '';
     this.report = null;
 
     const cleanCaseNumber = this.caseNumber.trim();
     const cleanEmail = this.email.trim();
 
     if (!cleanCaseNumber || !cleanEmail) {
-      this.errorMessage = 'Please enter your case number and email address.';
+      this.toastService.error(
+        'Please enter your case number and email address.'
+      );
       return;
     }
 
     if (!this.isValidCaseNumber(cleanCaseNumber)) {
-      this.errorMessage = 'Please enter a valid case number, for example KCAA-2026-000001.';
+      this.toastService.error(
+        'Please enter a valid case number, for example KCAA-2026-000001.'
+      );
       return;
     }
 
     if (!this.isValidEmail(cleanEmail)) {
-      this.errorMessage = 'Please enter a valid email address.';
+      this.toastService.error(
+        'Please enter a valid email address.'
+      );
       return;
     }
 
     this.isLoading = true;
 
-    this.dashboardApiService.trackDigitalReport(cleanCaseNumber, cleanEmail).subscribe({
-      next: (response) => {
-        this.report = response;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error(error);
+    this.dashboardApiService
+      .trackDigitalReport(cleanCaseNumber, cleanEmail)
+      .subscribe({
+        next: (response) => {
+          this.report = response;
 
-        if (typeof error?.error === 'string') {
-          this.errorMessage = error.error;
-        } else if (error?.error?.message) {
-          this.errorMessage = error.error.message;
-        } else {
-          this.errorMessage = 'No report was found with those details. Please check your case number and email address.';
+          this.toastService.success(
+            'Report found successfully.'
+          );
+
+          this.isLoading = false;
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          let message =
+            'No report was found with those details. Please check your case number and email address.';
+
+          if (typeof error?.error === 'string') {
+            message = error.error;
+          } else if (error?.error?.message) {
+            message = error.error.message;
+          }
+
+          this.toastService.error(message);
+
+          this.isLoading = false;
         }
-
-        this.isLoading = false;
-      }
-    });
+      });
   }
 
   private isValidEmail(email: string): boolean {

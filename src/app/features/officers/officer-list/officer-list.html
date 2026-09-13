@@ -20,18 +20,6 @@
     </div>
   </div>
 
-  @if (successMessage) {
-    <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-      {{ successMessage }}
-    </div>
-  }
-
-  @if (errorMessage) {
-    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-      {{ errorMessage }}
-    </div>
-  }
-
   <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="border-b border-slate-200 px-6 py-4">
       <h3 class="text-lg font-bold text-slate-900">
@@ -55,7 +43,7 @@
             name="fullName"
             [(ngModel)]="fullName"
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-            placeholder="Campus Security Officer"
+            placeholder="Enter full name"
           />
         </div>
 
@@ -63,13 +51,12 @@
           <label class="mb-2 block text-sm font-medium text-slate-700">
             Email
           </label>
-
           <input
             type="email"
             name="email"
             [(ngModel)]="email"
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-            placeholder="officer@kcaa.co.za"
+            placeholder="Enter email address"
           />
         </div>
 
@@ -83,7 +70,7 @@
             name="password"
             [(ngModel)]="password"
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-            placeholder="Temporary password"
+            placeholder="Enter password"
           />
         </div>
 

@@ -66,13 +66,7 @@
           Enter your case number and email address to check your report status.
         </p>
       </div>
-
-      @if (errorMessage) {
-        <div class="mb-6 rounded-xl border border-red-400/30 bg-red-500/15 p-4 text-red-100">
-          {{ errorMessage }}
-        </div>
-      }
-
+      
       <div class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40 mb-6">
         <div class="p-8">
           <form class="space-y-5" (ngSubmit)="trackReport()">
@@ -86,7 +80,7 @@
                 name="caseNumber"
                 [(ngModel)]="caseNumber"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="KCAA-2026-000001"
+                placeholder="Enter your case number"
               />
             </div>
 
@@ -100,7 +94,7 @@
                 name="email"
                 [(ngModel)]="email"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="your@email.com"
+                placeholder="Enter your email address"
               />
             </div>
 

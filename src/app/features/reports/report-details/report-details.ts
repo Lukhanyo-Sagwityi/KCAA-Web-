@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
+import { ToastService } from '../../../core/services/toast.service';
 import {
   DigitalReport,
   InvestigationNote,
@@ -29,8 +30,6 @@ export class ReportDetails implements OnInit {
   isUpdatingStatus = false;
   isAssigningOfficer = false;
 
-  errorMessage = '';
-  successMessage = '';
   newNoteText = '';
 
   readonly statuses = [
@@ -44,14 +43,20 @@ export class ReportDetails implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private dashboardApiService: DashboardApiService
+    private dashboardApiService: DashboardApiService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
-    const reportId = Number(this.route.snapshot.paramMap.get('id'));
+    const reportId = Number(
+      this.route.snapshot.paramMap.get('id')
+    );
 
     if (!reportId) {
-      this.errorMessage = 'Invalid report ID.';
+      this.toastService.error(
+        'Invalid report ID.'
+      );
+
       this.isLoading = false;
       return;
     }
@@ -63,149 +68,235 @@ export class ReportDetails implements OnInit {
 
   loadReport(reportId: number): void {
     this.isLoading = true;
-    this.errorMessage = '';
 
-    this.dashboardApiService.getDigitalReportById(reportId).subscribe({
-      next: (report) => {
-        this.report = report;
-        this.selectedStatus = report.caseStatus;
-        this.selectedOfficerId = report.assignedOfficerId
-          ? String(report.assignedOfficerId)
-          : '';
-        this.isLoading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Failed to load case details.';
-        this.isLoading = false;
-      }
-    });
+    this.dashboardApiService
+      .getDigitalReportById(reportId)
+      .subscribe({
+        next: (report) => {
+          this.report = report;
+
+          this.selectedStatus = report.caseStatus;
+
+          this.selectedOfficerId =
+            report.assignedOfficerId
+              ? String(report.assignedOfficerId)
+              : '';
+
+          this.isLoading = false;
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.toastService.error(
+            'Failed to load case details.'
+          );
+
+          this.isLoading = false;
+        }
+      });
   }
 
   loadOfficers(): void {
-    this.dashboardApiService.getSecurityOfficers().subscribe({
-      next: (officers) => {
-        this.officers = officers.filter((officer) =>
-          officer.isActive &&
-          officer.role.toLowerCase() === 'officer'
-        );
-      },
-      error: () => {
-        this.officers = [];
-      }
-    });
+    this.dashboardApiService
+      .getSecurityOfficers()
+      .subscribe({
+        next: (officers) => {
+          this.officers = officers.filter(
+            (officer) =>
+              officer.isActive &&
+              officer.role.toLowerCase() === 'officer'
+          );
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.toastService.error(
+            'Failed to load security officers.'
+          );
+
+          this.officers = [];
+        }
+      });
   }
 
   loadNotes(reportId: number): void {
     this.isLoadingNotes = true;
 
-    this.dashboardApiService.getInvestigationNotes(reportId).subscribe({
-      next: (notes) => {
-        this.notes = notes;
-        this.isLoadingNotes = false;
-      },
-      error: () => {
-        this.isLoadingNotes = false;
-      }
-    });
+    this.dashboardApiService
+      .getInvestigationNotes(reportId)
+      .subscribe({
+        next: (notes) => {
+          this.notes = notes;
+          this.isLoadingNotes = false;
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.toastService.error(
+            'Failed to load investigation notes.'
+          );
+
+          this.isLoadingNotes = false;
+        }
+      });
   }
 
   updateStatus(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
-
     if (!this.report) {
-      this.errorMessage = 'No report selected.';
+      this.toastService.error(
+        'No report selected.'
+      );
       return;
     }
 
     if (!this.selectedStatus) {
-      this.errorMessage = 'Please select a case status.';
+      this.toastService.error(
+        'Please select a case status.'
+      );
       return;
     }
 
     this.isUpdatingStatus = true;
 
-    this.dashboardApiService.updateDigitalReportStatus(
-      this.report.digitalReportId,
-      { caseStatus: this.selectedStatus }
-    ).subscribe({
-      next: () => {
-        this.successMessage = 'Case status updated successfully.';
-        this.isUpdatingStatus = false;
-        this.loadReport(this.report!.digitalReportId);
-      },
-      error: () => {
-        this.errorMessage = 'Failed to update case status.';
-        this.isUpdatingStatus = false;
-      }
-    });
+    this.dashboardApiService
+      .updateDigitalReportStatus(
+        this.report.digitalReportId,
+        {
+          caseStatus: this.selectedStatus
+        }
+      )
+      .subscribe({
+        next: () => {
+          this.toastService.success(
+            'Case status updated successfully.'
+          );
+
+          this.isUpdatingStatus = false;
+
+          this.loadReport(
+            this.report!.digitalReportId
+          );
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.toastService.error(
+            'Failed to update case status.'
+          );
+
+          this.isUpdatingStatus = false;
+        }
+      });
   }
 
   assignOfficer(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
-
     if (!this.report) {
-      this.errorMessage = 'No report selected.';
+      this.toastService.error(
+        'No report selected.'
+      );
       return;
     }
 
-    const officerId = Number(this.selectedOfficerId);
+    const officerId = Number(
+      this.selectedOfficerId
+    );
 
     if (!officerId) {
-      this.errorMessage = 'Please select an officer.';
+      this.toastService.error(
+        'Please select an officer.'
+      );
       return;
     }
 
     this.isAssigningOfficer = true;
 
-    this.dashboardApiService.assignDigitalReport(
-      this.report.digitalReportId,
-      { assignedOfficerId: officerId }
-    ).subscribe({
-      next: () => {
-        this.successMessage = 'Case assigned successfully.';
-        this.isAssigningOfficer = false;
-        this.loadReport(this.report!.digitalReportId);
-      },
-      error: () => {
-        this.errorMessage = 'Failed to assign case.';
-        this.isAssigningOfficer = false;
-      }
-    });
+    this.dashboardApiService
+      .assignDigitalReport(
+        this.report.digitalReportId,
+        {
+          assignedOfficerId: officerId
+        }
+      )
+      .subscribe({
+        next: () => {
+          this.toastService.success(
+            'Case assigned successfully.'
+          );
+
+          this.isAssigningOfficer = false;
+
+          this.loadReport(
+            this.report!.digitalReportId
+          );
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.toastService.error(
+            'Failed to assign case.'
+          );
+
+          this.isAssigningOfficer = false;
+        }
+      });
   }
 
   addNote(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
-
     if (!this.report) {
-      this.errorMessage = 'No report selected.';
+      this.toastService.error(
+        'No report selected.'
+      );
       return;
     }
 
     if (!this.newNoteText.trim()) {
-      this.errorMessage = 'Investigation note is required.';
+      this.toastService.error(
+        'Investigation note is required.'
+      );
       return;
     }
 
     this.isAddingNote = true;
 
-    this.dashboardApiService.addInvestigationNote(
-      this.report.digitalReportId,
-      { noteText: this.newNoteText.trim() }
-    ).subscribe({
-      next: () => {
-        this.successMessage = 'Investigation note added successfully.';
-        this.newNoteText = '';
-        this.isAddingNote = false;
-        this.loadNotes(this.report!.digitalReportId);
-        this.loadReport(this.report!.digitalReportId);
-      },
-      error: () => {
-        this.errorMessage = 'Failed to add investigation note.';
-        this.isAddingNote = false;
-      }
-    });
+    this.dashboardApiService
+      .addInvestigationNote(
+        this.report.digitalReportId,
+        {
+          noteText: this.newNoteText.trim()
+        }
+      )
+      .subscribe({
+        next: () => {
+          this.toastService.success(
+            'Investigation note added successfully.'
+          );
+
+          this.newNoteText = '';
+          this.isAddingNote = false;
+
+          this.loadNotes(
+            this.report!.digitalReportId
+          );
+
+          this.loadReport(
+            this.report!.digitalReportId
+          );
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.toastService.error(
+            'Failed to add investigation note.'
+          );
+
+          this.isAddingNote = false;
+        }
+      });
   }
 }

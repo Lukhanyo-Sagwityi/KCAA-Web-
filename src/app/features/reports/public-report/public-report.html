@@ -67,22 +67,6 @@
         </p>
       </div>
 
-      @if (successMessage) {
-        <div class="mb-6 rounded-xl border border-green-400/30 bg-green-500/15 p-4 text-green-100">
-          <p class="font-semibold">{{ successMessage }}</p>
-          <p class="mt-1">Case Number: <span class="font-bold">{{ caseNumber }}</span></p>
-          <p class="text-sm text-green-100/80 mt-1">
-            Save this case number. You will use it to track your report.
-          </p>
-        </div>
-      }
-
-      @if (errorMessage) {
-        <div class="mb-6 rounded-xl border border-red-400/30 bg-red-500/15 p-4 text-red-100">
-          {{ errorMessage }}
-        </div>
-      }
-
       <div class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40">
         <div class="p-8">
           <form class="grid gap-5 md:grid-cols-2" (ngSubmit)="submitReport()">
@@ -95,7 +79,7 @@
                 name="reporterFullName"
                 [(ngModel)]="reporterFullName"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="Your full name"
+                placeholder="Enter your full name"
               />
             </div>
 
@@ -108,7 +92,7 @@
                 name="reporterEmail"
                 [(ngModel)]="reporterEmail"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="your@email.com"
+                placeholder="Enter your email address"
               />
             </div>
 
@@ -121,7 +105,7 @@
                 name="reporterPhone"
                 [(ngModel)]="reporterPhone"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="0712345678"
+                placeholder="Enter your phone number"
               />
             </div>
 
@@ -150,7 +134,7 @@
                 name="title"
                 [(ngModel)]="title"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="Short incident title"
+                placeholder="Enter a brief title for the incident"
               />
             </div>
 
@@ -162,7 +146,7 @@
                 name="description"
                 [(ngModel)]="description"
                 class="min-h-32 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="Describe what happened"
+                placeholder="Explain the incident in detail. "
               ></textarea>
             </div>
 
@@ -175,7 +159,7 @@
                 name="incidentLocation"
                 [(ngModel)]="incidentLocation"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
-                placeholder="Example: UFS Library Entrance"
+                placeholder="Enter the location of the incident"
               />
             </div>
 

@@ -132,4 +132,7 @@ getDigitalReportById(digitalReportId: number): Observable<DigitalReport> {
     `${this.apiBaseUrl}/DigitalReports/${digitalReportId}`
   );
 }
+deletePanicAlert(panicAlertId: number): Observable<any> {
+  return this.http.delete(`${this.apiBaseUrl}/PanicAlerts/${panicAlertId}`);
+}
 }
