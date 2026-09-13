@@ -162,5 +162,30 @@ public async Task<IActionResult> UpdatePanicAlertStatus(int id, UpdatePanicAlert
         status = panicAlert.AlertStatus
     });
 }
+[HttpDelete("{id}")]
+[Authorize(Roles = "Officer,Admin")]
+public async Task<IActionResult> DeletePanicAlert(int id)
+{
+    var panicAlert = await _context.PanicAlerts.FindAsync(id);
+
+    if (panicAlert == null)
+    {
+        return NotFound("Panic alert not found.");
     }
+
+    if (panicAlert.AlertStatus != "CANCELLED")
+    {
+        return BadRequest("Only cancelled panic alerts can be removed.");
+    }
+
+    _context.PanicAlerts.Remove(panicAlert);
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message = "Panic alert removed successfully."
+    });
+}
+    }
+    
 }
