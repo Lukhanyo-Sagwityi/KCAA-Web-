@@ -1,0 +1,17 @@
+# .NET build output
+bin/
+obj/
+
+# Local development database
+KCAA.db
+KCAA.db-shm
+KCAA.db-wal
+
+# Visual Studio / VS Code user files
+.vs/
+*.user
+*.suo
+
+# Operating system files
+.DS_Store
+Thumbs.db
