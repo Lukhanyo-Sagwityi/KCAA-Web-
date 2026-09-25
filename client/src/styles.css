@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@theme {
+  --color-kcaa-primary: #1e3a8a;
+  --color-kcaa-secondary: #0f172a;
+  --color-kcaa-accent: #dc2626;
+}

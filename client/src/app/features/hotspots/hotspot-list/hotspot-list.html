@@ -1,0 +1,247 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h2 class="text-3xl font-bold text-slate-900">
+        Hotspots
+      </h2>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Create and manage campus crime hotspot locations shown in the mobile app.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-3">
+      <p class="text-xs font-semibold uppercase tracking-wide text-blue-600">
+        Mobile Map
+      </p>
+      <p class="text-sm font-medium text-blue-800">
+        Active hotspots are visible to students.
+      </p>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h3 class="text-lg font-bold text-slate-900">
+        Create Hotspot
+      </h3>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Add the title, description, GPS coordinates, and risk level for a hotspot area.
+      </p>
+    </div>
+
+    <div class="p-6">
+      <form class="grid gap-5 md:grid-cols-2" (ngSubmit)="createHotspot()">
+        <div class="md:col-span-2">
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            Title
+          </label>
+
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="title"
+            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+            placeholder="Enter hotspot title"
+          />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            Description
+          </label>
+
+          <textarea
+            name="description"
+            [(ngModel)]="description"
+            class="min-h-28 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+            placeholder="Describe the hotspot area"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            Latitude
+          </label>
+
+          <input
+            type="number"
+            step="any"
+            name="latitude"
+            [(ngModel)]="latitude"
+            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+            placeholder="e.g -1.2921"
+          />
+        </div>
+
+        <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            Longitude
+          </label>
+
+          <input
+            type="number"
+            step="any"
+            name="longitude"
+            [(ngModel)]="longitude"
+            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+            placeholder="e.g 36.8219"
+          />
+        </div>
+
+        <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            Risk Level
+          </label>
+
+          <select
+            name="riskLevel"
+            [(ngModel)]="riskLevel"
+            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+          >
+            @for (level of riskLevels; track level) {
+              <option [value]="level">{{ level }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="flex items-end">
+          <button
+            type="submit"
+            class="rounded-lg bg-kcaa-primary px-5 py-3 font-semibold text-white hover:bg-blue-900 transition disabled:opacity-70"
+            [disabled]="isSaving"
+          >
+            @if (isSaving) {
+              <span class="loading loading-spinner loading-sm"></span>
+              Saving...
+            } @else {
+              Create Hotspot
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="flex justify-center py-10">
+      <span class="loading loading-spinner loading-lg text-kcaa-primary"></span>
+    </div>
+  } @else {
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-5 py-4">
+        <h3 class="text-lg font-bold text-slate-900">
+          Hotspot Register
+        </h3>
+
+        <p class="mt-1 text-sm text-slate-500">
+          Active hotspot records are loaded by the Android crime map and geofence alerts.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th>ID</th>
+              <th>Hotspot</th>
+              <th>Risk</th>
+              <th>GPS Location</th>
+              <th>Active</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (hotspot of hotspots; track hotspot.hotspotId) {
+              <tr class="hover:bg-slate-50">
+                <td>
+                  <span class="font-semibold text-slate-700">
+                    #{{ hotspot.hotspotId }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="font-semibold text-slate-900">
+                    {{ hotspot.title }}
+                  </div>
+
+                  <div class="max-w-md text-xs text-slate-500">
+                    {{ hotspot.description }}
+                  </div>
+                </td>
+
+                <td>
+                  <span
+                    class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                    [class.bg-red-100]="hotspot.riskLevel === 'HIGH'"
+                    [class.text-red-700]="hotspot.riskLevel === 'HIGH'"
+                    [class.bg-yellow-100]="hotspot.riskLevel === 'MEDIUM'"
+                    [class.text-yellow-800]="hotspot.riskLevel === 'MEDIUM'"
+                    [class.bg-green-100]="hotspot.riskLevel === 'LOW'"
+                    [class.text-green-700]="hotspot.riskLevel === 'LOW'"
+                  >
+                    {{ hotspot.riskLevel }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="space-y-1">
+                    <div class="text-sm font-medium text-slate-700">
+                      {{ hotspot.latitude }}
+                    </div>
+
+                    <div class="text-sm font-medium text-slate-700">
+                      {{ hotspot.longitude }}
+                    </div>
+
+                    <a
+                      class="inline-flex rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                      [href]="'https://www.google.com/maps?q=' + hotspot.latitude + ',' + hotspot.longitude"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open Map
+                    </a>
+                  </div>
+                </td>
+
+                <td>
+                  @if (hotspot.isActive) {
+                    <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                      Active
+                    </span>
+                  } @else {
+                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                      Inactive
+                    </span>
+                  }
+                </td>
+
+                <td>
+                  <button
+                    class="rounded-lg px-3 py-2 text-sm font-semibold text-white transition disabled:opacity-70"
+                    [class.bg-kcaa-accent]="hotspot.isActive"
+                    [class.hover:bg-red-700]="hotspot.isActive"
+                    [class.bg-green-600]="!hotspot.isActive"
+                    [class.hover:bg-green-700]="!hotspot.isActive"
+                    (click)="updateStatus(hotspot)"
+                  >
+                    {{ hotspot.isActive ? 'Deactivate' : 'Activate' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="py-10 text-center text-sm text-slate-500">
+                  No hotspots found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
