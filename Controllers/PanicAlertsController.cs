@@ -84,28 +84,39 @@ public PanicAlertsController(
         CreatedAt = DateTime.UtcNow
     };
 
-   _context.PanicAlerts.Add(panicAlert);
+_context.PanicAlerts.Add(panicAlert);
 await _context.SaveChangesAsync();
 
 var student = await _context.Students
-    .FirstOrDefaultAsync(s => s.StudentId == studentId);
+    .FirstOrDefaultAsync(
+        s => s.StudentId == studentId
+    );
 
 var alertData = new
 {
     panicAlert.PanicAlertId,
     panicAlert.StudentId,
+
     StudentName = student != null
         ? student.FirstName + " " + student.Surname
         : "Unknown",
-    StudentNumber = student?.StudentNumber ?? "Unknown",
-    StudentEmail = student?.StudentEmail ?? "Unknown",
-    ResidenceLocation = student?.ResidenceLocation ?? "Unknown",
+
+    StudentNumber =
+        student?.StudentNumber ?? "Unknown",
+
+    StudentEmail =
+        student?.StudentEmail ?? "Unknown",
+
+    ResidenceLocation =
+        student?.ResidenceLocation ?? "Unknown",
+
     panicAlert.Latitude,
     panicAlert.Longitude,
     panicAlert.TriggerMethod,
     panicAlert.AlertStatus,
     panicAlert.CreatedAt
 };
+
 Console.WriteLine(
     $"SignalR: Broadcasting PanicAlertCreated for alert #{panicAlert.PanicAlertId}"
 );
@@ -117,11 +128,6 @@ await _hubContext.Clients.All.SendAsync(
 
 Console.WriteLine(
     $"SignalR: PanicAlertCreated broadcast completed for alert #{panicAlert.PanicAlertId}"
-);
-
-await _hubContext.Clients.All.SendAsync(
-    "PanicAlertCreated",
-    alertData
 );
 
 return Ok(new
