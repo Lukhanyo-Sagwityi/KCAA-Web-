@@ -1,13 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { DashboardApi } from './dashboard-api';
+import { DashboardApiService } from './dashboard-api';
 
-describe('DashboardApi', () => {
-  let service: DashboardApi;
+describe('DashboardApiService', () => {
+  let service: DashboardApiService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(DashboardApi);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
+
+    service = TestBed.inject(DashboardApiService);
   });
 
   it('should be created', () => {
