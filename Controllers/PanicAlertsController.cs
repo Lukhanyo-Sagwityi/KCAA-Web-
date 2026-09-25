@@ -5,6 +5,8 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
+using API.Hubs;
 
 namespace API.Controllers
 {
@@ -13,11 +15,15 @@ namespace API.Controllers
     public class PanicAlertsController : ControllerBase
     {
         private readonly AppDbContext _context;
+private readonly IHubContext<PanicAlertHub> _hubContext;
 
-        public PanicAlertsController(AppDbContext context)
-        {
-            _context = context;
-        }
+public PanicAlertsController(
+    AppDbContext context,
+    IHubContext<PanicAlertHub> hubContext)
+{
+    _context = context;
+    _hubContext = hubContext;
+}
        [Authorize(Roles = "Student")]
        [HttpPost]
     public async Task<IActionResult> CreatePanicAlert(CreatePanicAlertDto dto)
@@ -78,20 +84,57 @@ namespace API.Controllers
         CreatedAt = DateTime.UtcNow
     };
 
-    _context.PanicAlerts.Add(panicAlert);
-    await _context.SaveChangesAsync();
+   _context.PanicAlerts.Add(panicAlert);
+await _context.SaveChangesAsync();
 
-    return Ok(new
-    {
-        message = "Panic alert created successfully.",
-        panicAlert.PanicAlertId,
-        panicAlert.StudentId,
-        panicAlert.Latitude,
-        panicAlert.Longitude,
-        panicAlert.TriggerMethod,
-        panicAlert.AlertStatus,
-        panicAlert.CreatedAt
-    });
+var student = await _context.Students
+    .FirstOrDefaultAsync(s => s.StudentId == studentId);
+
+var alertData = new
+{
+    panicAlert.PanicAlertId,
+    panicAlert.StudentId,
+    StudentName = student != null
+        ? student.FirstName + " " + student.Surname
+        : "Unknown",
+    StudentNumber = student?.StudentNumber ?? "Unknown",
+    StudentEmail = student?.StudentEmail ?? "Unknown",
+    ResidenceLocation = student?.ResidenceLocation ?? "Unknown",
+    panicAlert.Latitude,
+    panicAlert.Longitude,
+    panicAlert.TriggerMethod,
+    panicAlert.AlertStatus,
+    panicAlert.CreatedAt
+};
+Console.WriteLine(
+    $"SignalR: Broadcasting PanicAlertCreated for alert #{panicAlert.PanicAlertId}"
+);
+
+await _hubContext.Clients.All.SendAsync(
+    "PanicAlertCreated",
+    alertData
+);
+
+Console.WriteLine(
+    $"SignalR: PanicAlertCreated broadcast completed for alert #{panicAlert.PanicAlertId}"
+);
+
+await _hubContext.Clients.All.SendAsync(
+    "PanicAlertCreated",
+    alertData
+);
+
+return Ok(new
+{
+    message = "Panic alert created successfully.",
+    panicAlert.PanicAlertId,
+    panicAlert.StudentId,
+    panicAlert.Latitude,
+    panicAlert.Longitude,
+    panicAlert.TriggerMethod,
+    panicAlert.AlertStatus,
+    panicAlert.CreatedAt
+});
 }
         [Authorize(Roles = "Officer,Admin")]
         [HttpGet]
@@ -151,16 +194,25 @@ public async Task<IActionResult> UpdatePanicAlertStatus(int id, UpdatePanicAlert
         return NotFound("Panic alert not found.");
     }
 
-    panicAlert.AlertStatus = status;
+  panicAlert.AlertStatus = status;
 
-    await _context.SaveChangesAsync();
+await _context.SaveChangesAsync();
 
-    return Ok(new
+await _hubContext.Clients.All.SendAsync(
+    "PanicAlertStatusUpdated",
+    new
     {
-        message = "Panic alert status updated successfully.",
         panicAlertId = panicAlert.PanicAlertId,
-        status = panicAlert.AlertStatus
-    });
+        alertStatus = panicAlert.AlertStatus
+    }
+);
+
+return Ok(new
+{
+    message = "Panic alert status updated successfully.",
+    panicAlertId = panicAlert.PanicAlertId,
+    status = panicAlert.AlertStatus
+});
 }
 [HttpDelete("{id}")]
 [Authorize(Roles = "Officer,Admin")]
@@ -178,13 +230,21 @@ public async Task<IActionResult> DeletePanicAlert(int id)
         return BadRequest("Only cancelled panic alerts can be removed.");
     }
 
-    _context.PanicAlerts.Remove(panicAlert);
-    await _context.SaveChangesAsync();
+   _context.PanicAlerts.Remove(panicAlert);
+await _context.SaveChangesAsync();
 
-    return Ok(new
+await _hubContext.Clients.All.SendAsync(
+    "PanicAlertDeleted",
+    new
     {
-        message = "Panic alert removed successfully."
-    });
+        panicAlertId = id
+    }
+);
+
+return Ok(new
+{
+    message = "Panic alert removed successfully."
+});
 }
     }
     
