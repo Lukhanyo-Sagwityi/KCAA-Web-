@@ -1,6 +1,8 @@
 using API.Data;
-using Microsoft.EntityFrameworkCore;
+using API.Services;
+using Azure.Storage.Blobs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -10,6 +12,58 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
+
+var azureBlobConnectionString =
+    builder.Configuration[
+        "AzureBlobStorage:ConnectionString"
+    ];
+
+var azureBlobContainerName =
+    builder.Configuration[
+        "AzureBlobStorage:ContainerName"
+    ];
+
+if (string.IsNullOrWhiteSpace(
+    azureBlobConnectionString
+))
+{
+    throw new InvalidOperationException(
+        "Azure Blob Storage connection string is not configured."
+    );
+}
+
+if (string.IsNullOrWhiteSpace(
+    azureBlobContainerName
+))
+{
+    throw new InvalidOperationException(
+        "Azure Blob Storage container name is not configured."
+    );
+}
+
+builder.Services.AddSingleton(
+    new BlobServiceClient(
+        azureBlobConnectionString
+    )
+);
+
+builder.Services.AddSingleton(
+    serviceProvider =>
+    {
+        var blobServiceClient =
+            serviceProvider
+                .GetRequiredService<BlobServiceClient>();
+
+        return blobServiceClient
+            .GetBlobContainerClient(
+                azureBlobContainerName
+            );
+    }
+);
+
+builder.Services.AddSingleton<
+    AzureBlobStorageService
+>();
 
 var jwtSettings =
     builder.Configuration.GetSection("JwtSettings");
@@ -97,8 +151,6 @@ app.UseCors("AllowAngularDashboard");
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-app.UseStaticFiles();
 
 app.MapControllers();
 

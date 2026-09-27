@@ -30,6 +30,8 @@ export class ReportList implements OnInit {
   isLoadingNotes = false;
   isAddingNote = false;
 
+  openingEvidenceReportId: number | null = null;
+
   errorMessage = '';
   successMessage = '';
 
@@ -97,6 +99,59 @@ export class ReportList implements OnInit {
         );
       }
     });
+  }
+
+  openEvidence(report: DigitalReport): void {
+    if (!report.evidenceFilePath) {
+      this.toastService.error(
+        'No evidence was uploaded for this report.'
+      );
+      return;
+    }
+
+    this.openingEvidenceReportId =
+      report.digitalReportId;
+
+    this.dashboardApiService
+      .getDigitalReportEvidence(
+        report.digitalReportId
+      )
+      .subscribe({
+        next: (evidenceBlob) => {
+          const evidenceUrl =
+            URL.createObjectURL(evidenceBlob);
+
+          const link =
+            document.createElement('a');
+
+          link.href = evidenceUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => {
+            URL.revokeObjectURL(evidenceUrl);
+          }, 60000);
+
+          this.openingEvidenceReportId = null;
+        },
+
+        error: (error) => {
+          console.error(
+            'Failed to open evidence:',
+            error
+          );
+
+          this.toastService.error(
+            'Failed to open evidence.'
+          );
+
+          this.openingEvidenceReportId = null;
+        }
+      });
   }
 
   assignReport(

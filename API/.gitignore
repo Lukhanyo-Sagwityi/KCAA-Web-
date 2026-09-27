@@ -7,6 +7,9 @@ KCAA.db
 KCAA.db-shm
 KCAA.db-wal
 
+# Legacy local evidence uploads
+wwwroot/uploads/evidence/
+
 # Visual Studio / VS Code user files
 .vs/
 *.user

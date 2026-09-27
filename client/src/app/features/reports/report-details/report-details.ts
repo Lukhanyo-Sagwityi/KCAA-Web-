@@ -24,11 +24,12 @@ export class ReportDetails implements OnInit {
   selectedStatus = '';
   selectedOfficerId = '';
 
-  isLoading = true;
-  isLoadingNotes = false;
-  isAddingNote = false;
-  isUpdatingStatus = false;
-  isAssigningOfficer = false;
+isLoading = true;
+isLoadingNotes = false;
+isAddingNote = false;
+isUpdatingStatus = false;
+isAssigningOfficer = false;
+isOpeningEvidence = false;
 
   newNoteText = '';
 
@@ -143,6 +144,61 @@ export class ReportDetails implements OnInit {
         }
       });
   }
+  openEvidence(): void {
+  if (!this.report) {
+    this.toastService.error(
+      'No report selected.'
+    );
+    return;
+  }
+
+  if (!this.report.evidenceFilePath) {
+    this.toastService.error(
+      'No evidence was uploaded for this report.'
+    );
+    return;
+  }
+
+  this.isOpeningEvidence = true;
+
+  this.dashboardApiService
+    .getDigitalReportEvidence(
+      this.report.digitalReportId
+    )
+    .subscribe({
+      next: (evidenceBlob) => {
+        const evidenceUrl =
+          URL.createObjectURL(evidenceBlob);
+
+        const link =
+          document.createElement('a');
+
+        link.href = evidenceUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+          URL.revokeObjectURL(evidenceUrl);
+        }, 60000);
+
+        this.isOpeningEvidence = false;
+      },
+
+      error: (error) => {
+        console.error(error);
+
+        this.toastService.error(
+          'Failed to open evidence.'
+        );
+
+        this.isOpeningEvidence = false;
+      }
+    });
+}
 
   updateStatus(): void {
     if (!this.report) {

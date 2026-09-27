@@ -109,14 +109,19 @@
                           Evidence uploaded
                         </span>
 
-                        <a
-                          class="inline-flex w-fit rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
-                          [href]="'https://localhost:5001' + report.evidenceFilePath"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Open evidence
-                        </a>
+                       <button
+  type="button"
+  class="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition disabled:cursor-not-allowed disabled:opacity-70"
+  [disabled]="openingEvidenceReportId === report.digitalReportId"
+  (click)="openEvidence(report)"
+>
+  @if (openingEvidenceReportId === report.digitalReportId) {
+    <span class="loading loading-spinner loading-xs"></span>
+    Opening...
+  } @else {
+    Open evidence
+  }
+</button>
                       </div>
                     } @else {
                       <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
