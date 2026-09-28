@@ -1,7 +1,8 @@
 using API.Data;
 using API.DTOs;
-using API.Models;
 using API.Helpers;
+using API.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,8 +19,10 @@ namespace API.Controllers
             _context = context;
         }
 
+        [AllowAnonymous]
         [HttpPost("register")]
-        public async Task<IActionResult> RegisterStudent(RegisterStudentDto dto)
+        public async Task<IActionResult> RegisterStudent(
+            RegisterStudentDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.StudentNumber) ||
                 string.IsNullOrWhiteSpace(dto.FirstName) ||
@@ -39,7 +42,8 @@ namespace API.Controllers
 
             if (existingStudent != null)
             {
-                return BadRequest("Student number or email already exists.");
+                return BadRequest(
+                    "Student number or email already exists.");
             }
 
             var student = new Student
@@ -50,7 +54,8 @@ namespace API.Controllers
                 StudentEmail = dto.StudentEmail,
                 IdNumber = dto.IdNumber,
                 ResidenceLocation = dto.ResidenceLocation,
-              PasswordHash = PasswordHelper.HashPassword(dto.Password)
+                PasswordHash =
+                    PasswordHelper.HashPassword(dto.Password)
             };
 
             _context.Students.Add(student);
@@ -64,54 +69,119 @@ namespace API.Controllers
                 studentEmail = student.StudentEmail
             });
         }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> GetStudents()
+        {
+            var students = await _context.Students
+                .OrderByDescending(s => s.StudentId)
+                .Select(s => new
+                {
+                    s.StudentId,
+                    s.StudentNumber,
+                    s.FirstName,
+                    s.Surname,
+                    s.StudentEmail,
+                    s.ResidenceLocation,
+                    s.CreatedAt,
+                    s.IsActive
+                })
+                .ToListAsync();
+
+            return Ok(students);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("{id}/status")]
+        public async Task<IActionResult> UpdateStudentStatus(
+            int id,
+            UpdateStudentStatusDto dto)
+        {
+            var student = await _context.Students.FindAsync(id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found.");
+            }
+
+            student.IsActive = dto.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = dto.IsActive
+                    ? "Student activated successfully."
+                    : "Student deactivated successfully.",
+                student.StudentId,
+                student.StudentNumber,
+                student.FirstName,
+                student.Surname,
+                student.StudentEmail,
+                student.IsActive
+            });
+        }
+
+        [AllowAnonymous]
         [HttpPost("login")]
-public async Task<IActionResult> LoginStudent(LoginStudentDto dto)
-{
-    if (string.IsNullOrWhiteSpace(dto.StudentEmail) ||
-        string.IsNullOrWhiteSpace(dto.Password))
-    {
-        return BadRequest("Student email and password are required.");
-    }
+        public async Task<IActionResult> LoginStudent(
+            LoginStudentDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.StudentEmail) ||
+                string.IsNullOrWhiteSpace(dto.Password))
+            {
+                return BadRequest(
+                    "Student email and password are required.");
+            }
 
-    var student = await _context.Students
-        .FirstOrDefaultAsync(s => s.StudentEmail == dto.StudentEmail);
+            var student = await _context.Students
+                .FirstOrDefaultAsync(
+                    s => s.StudentEmail == dto.StudentEmail);
 
-    if (student == null)
-    {
-        return Unauthorized("Invalid email or password.");
-    }
+            if (student == null)
+            {
+                return Unauthorized(
+                    "Invalid email or password.");
+            }
 
-    var hashedPassword = PasswordHelper.HashPassword(dto.Password);
+            var hashedPassword =
+                PasswordHelper.HashPassword(dto.Password);
 
-    if (student.PasswordHash != hashedPassword)
-    {
-        return Unauthorized("Invalid email or password.");
-    }
+            if (student.PasswordHash != hashedPassword)
+            {
+                return Unauthorized(
+                    "Invalid email or password.");
+            }
 
-    if (!student.IsActive)
-    {
-        return Unauthorized("This account has been disabled.");
-    }
+            if (!student.IsActive)
+            {
+                return Unauthorized(
+                    "This account has been disabled.");
+            }
 
-  var token = JwtTokenHelper.GenerateToken(
-    configuration: HttpContext.RequestServices.GetRequiredService<IConfiguration>(),
-    userId: student.StudentId,
-    email: student.StudentEmail,
-    role: "Student",
-    fullName: $"{student.FirstName} {student.Surname}"
-);
+            var token = JwtTokenHelper.GenerateToken(
+                configuration: HttpContext.RequestServices
+                    .GetRequiredService<IConfiguration>(),
+                userId: student.StudentId,
+                email: student.StudentEmail,
+                role: "Student",
+                fullName:
+                    $"{student.FirstName} {student.Surname}"
+            );
 
-return Ok(new
-{
-    message = "Login successful.",
-    token = token,
-    studentId = student.StudentId,
-    studentNumber = student.StudentNumber,
-    firstName = student.FirstName,
-    surname = student.Surname,
-    studentEmail = student.StudentEmail,
-    residenceLocation = student.ResidenceLocation
-});
-}
+            return Ok(new
+            {
+                message = "Login successful.",
+                token,
+                studentId = student.StudentId,
+                studentNumber = student.StudentNumber,
+                firstName = student.FirstName,
+                surname = student.Surname,
+                studentEmail = student.StudentEmail,
+                residenceLocation =
+                    student.ResidenceLocation
+            });
+        }
     }
 }

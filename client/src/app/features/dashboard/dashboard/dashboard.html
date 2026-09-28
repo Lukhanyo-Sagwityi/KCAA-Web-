@@ -119,17 +119,27 @@
             </a>
           </li>
 
-          @if (isAdmin) {
-            <li>
-              <a
-                routerLink="/dashboard/officers"
-                routerLinkActive="bg-white/10 text-white"
-                class="flex items-center rounded-xl px-4 py-3 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white transition"
-              >
-                Security Officers
-              </a>
-            </li>
-          }
+         @if (isAdmin) {
+  <li>
+    <a
+      routerLink="/dashboard/officers"
+      routerLinkActive="bg-white/10 text-white"
+      class="flex items-center rounded-xl px-4 py-3 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white transition"
+    >
+      Security Officers
+    </a>
+  </li>
+
+  <li>
+    <a
+      routerLink="/dashboard/students"
+      routerLinkActive="bg-white/10 text-white"
+      class="flex items-center rounded-xl px-4 py-3 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white transition"
+    >
+      Students
+    </a>
+  </li>
+}
         </ul>
       </nav>
 

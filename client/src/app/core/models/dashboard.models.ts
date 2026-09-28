@@ -30,6 +30,18 @@ export interface SecurityOfficer {
   role: string;
   isActive: boolean;
 }
+
+export interface Student {
+  studentId: number;
+  studentNumber: string;
+  firstName: string;
+  surname: string;
+  studentEmail: string;
+  residenceLocation: string;
+  createdAt: string;
+  isActive: boolean;
+}
+
 export interface CreateHotspotRequest {
   title: string;
   description: string;
@@ -50,6 +62,10 @@ export interface RegisterSecurityOfficerRequest {
 }
 
 export interface UpdateSecurityOfficerStatusRequest {
+  isActive: boolean;
+}
+
+export interface UpdateStudentStatusRequest {
   isActive: boolean;
 }
 

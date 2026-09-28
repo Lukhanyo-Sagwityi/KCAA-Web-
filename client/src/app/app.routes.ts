@@ -3,10 +3,11 @@ import { Login } from './features/auth/login/login';
 import { Dashboard } from './features/dashboard/dashboard/dashboard';
 import { Overview } from './features/dashboard/overview/overview';
 import { authGuard } from './core/guards/auth-guard';
+import { adminGuard } from './core/guards/admin-guard';
 import { PanicAlertList } from './features/panic-alerts/panic-alert-list/panic-alert-list';
 import { HotspotList } from './features/hotspots/hotspot-list/hotspot-list';
 import { OfficerList } from './features/officers/officer-list/officer-list';
-import { adminGuard } from './core/guards/admin-guard';
+import { StudentList } from './features/students/student-list/student-list';
 import { ReportList } from './features/reports/report-list/report-list';
 import { PublicReport } from './features/reports/public-report/public-report';
 import { TrackReport } from './features/reports/track-report/track-report';
@@ -58,6 +59,11 @@ export const routes: Routes = [
       {
         path: 'officers',
         component: OfficerList,
+        canActivate: [adminGuard]
+      },
+      {
+        path: 'students',
+        component: StudentList,
         canActivate: [adminGuard]
       }
     ]

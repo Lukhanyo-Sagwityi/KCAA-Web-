@@ -14,7 +14,9 @@ import {
   UpdateDigitalReportStatusRequest,
   CreateDigitalReportRequest,
   InvestigationNote,
-CreateInvestigationNoteRequest
+CreateInvestigationNoteRequest,
+UpdateStudentStatusRequest,
+Student
 } from '../models/dashboard.models';
 
 @Injectable({
@@ -36,6 +38,21 @@ export class DashboardApiService {
   getSecurityOfficers(): Observable<SecurityOfficer[]> {
     return this.http.get<SecurityOfficer[]>(`${this.apiBaseUrl}/SecurityOfficers`);
   }
+  getStudents(): Observable<Student[]> {
+  return this.http.get<Student[]>(
+    `${this.apiBaseUrl}/Students`
+  );
+}
+
+updateStudentStatus(
+  studentId: number,
+  request: UpdateStudentStatusRequest
+): Observable<any> {
+  return this.http.patch(
+    `${this.apiBaseUrl}/Students/${studentId}/status`,
+    request
+  );
+}
   updatePanicAlertStatus(panicAlertId: number, alertStatus: string): Observable<any> {
   return this.http.patch(`${this.apiBaseUrl}/PanicAlerts/${panicAlertId}/status`,
     { alertStatus }
