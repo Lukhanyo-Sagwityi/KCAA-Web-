@@ -91,6 +91,9 @@ namespace API.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<double>("GeofenceRadiusMeters")
+                        .HasColumnType("REAL");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 

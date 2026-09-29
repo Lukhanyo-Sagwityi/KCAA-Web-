@@ -14,6 +14,7 @@
       <p class="text-xs font-semibold uppercase tracking-wide text-blue-600">
         Mobile Map
       </p>
+
       <p class="text-sm font-medium text-blue-800">
         Active hotspots are visible to students.
       </p>
@@ -32,7 +33,10 @@
     </div>
 
     <div class="p-6">
-      <form class="grid gap-5 md:grid-cols-2" (ngSubmit)="createHotspot()">
+      <form
+        class="grid gap-5 md:grid-cols-2"
+        (ngSubmit)="createHotspot()"
+      >
         <div class="md:col-span-2">
           <label class="mb-2 block text-sm font-medium text-slate-700">
             Title
@@ -101,7 +105,9 @@
             class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
           >
             @for (level of riskLevels; track level) {
-              <option [value]="level">{{ level }}</option>
+              <option [value]="level">
+                {{ level }}
+              </option>
             }
           </select>
         </div>
@@ -109,7 +115,7 @@
         <div class="flex items-end">
           <button
             type="submit"
-            class="rounded-lg bg-kcaa-primary px-5 py-3 font-semibold text-white hover:bg-blue-900 transition disabled:opacity-70"
+            class="rounded-lg bg-kcaa-primary px-5 py-3 font-semibold text-white transition hover:bg-blue-900 disabled:opacity-70"
             [disabled]="isSaving"
           >
             @if (isSaving) {
@@ -126,7 +132,9 @@
 
   @if (isLoading) {
     <div class="flex justify-center py-10">
-      <span class="loading loading-spinner loading-lg text-kcaa-primary"></span>
+      <span
+        class="loading loading-spinner loading-lg text-kcaa-primary"
+      ></span>
     </div>
   } @else {
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -148,6 +156,7 @@
               <th>Hotspot</th>
               <th>Risk</th>
               <th>GPS Location</th>
+              <th>Geofence Radius</th>
               <th>Active</th>
               <th>Action</th>
             </tr>
@@ -197,7 +206,7 @@
                     </div>
 
                     <a
-                      class="inline-flex rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                      class="inline-flex rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
                       [href]="'https://www.google.com/maps?q=' + hotspot.latitude + ',' + hotspot.longitude"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -208,12 +217,61 @@
                 </td>
 
                 <td>
+                  @if (isAdmin) {
+                    <div class="flex min-w-48 items-center gap-2">
+                      <div>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          [(ngModel)]="hotspot.geofenceRadiusMeters"
+                          [name]="'geofenceRadius' + hotspot.hotspotId"
+                          class="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                        />
+
+                        <span class="mt-1 block text-xs text-slate-500">
+                          metres
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="rounded-lg bg-kcaa-primary px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-900 disabled:opacity-70"
+                        [disabled]="savingGeofenceHotspotId === hotspot.hotspotId"
+                        (click)="updateGeofence(hotspot)"
+                      >
+                        @if (savingGeofenceHotspotId === hotspot.hotspotId) {
+                          <span
+                            class="loading loading-spinner loading-xs"
+                          ></span>
+                          Saving...
+                        } @else {
+                          Update
+                        }
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="text-sm font-semibold text-slate-700">
+                      {{ hotspot.geofenceRadiusMeters }} m
+                    </div>
+
+                    <div class="mt-1 text-xs text-slate-500">
+                      Admin configured
+                    </div>
+                  }
+                </td>
+
+                <td>
                   @if (hotspot.isActive) {
-                    <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                    <span
+                      class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700"
+                    >
                       Active
                     </span>
                   } @else {
-                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                    <span
+                      class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700"
+                    >
                       Inactive
                     </span>
                   }
@@ -221,6 +279,7 @@
 
                 <td>
                   <button
+                    type="button"
                     class="rounded-lg px-3 py-2 text-sm font-semibold text-white transition disabled:opacity-70"
                     [class.bg-kcaa-accent]="hotspot.isActive"
                     [class.hover:bg-red-700]="hotspot.isActive"
@@ -234,7 +293,10 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="py-10 text-center text-sm text-slate-500">
+                <td
+                  colspan="7"
+                  class="py-10 text-center text-sm text-slate-500"
+                >
                   No hotspots found.
                 </td>
               </tr>

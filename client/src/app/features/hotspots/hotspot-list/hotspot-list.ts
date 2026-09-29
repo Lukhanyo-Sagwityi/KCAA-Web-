@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DashboardApiService } from '../../../core/services/dashboard-api';
 import { Hotspot } from '../../../core/models/dashboard.models';
 import { ToastService } from '../../../core/services/toast.service';
+import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-hotspot-list',
@@ -15,6 +16,9 @@ export class HotspotList implements OnInit {
 
   isLoading = true;
   isSaving = false;
+  savingGeofenceHotspotId: number | null = null;
+
+  isAdmin = false;
 
   title = '';
   description = '';
@@ -26,10 +30,16 @@ export class HotspotList implements OnInit {
 
   constructor(
     private dashboardApiService: DashboardApiService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    const user = this.authService.getCurrentUser();
+
+    this.isAdmin =
+      user?.role?.toLowerCase() === 'admin';
+
     this.loadHotspots();
   }
 
@@ -79,7 +89,8 @@ export class HotspotList implements OnInit {
     }).subscribe({
       next: (response) => {
         this.toastService.success(
-          response.message || 'Hotspot created successfully.'
+          response.message ||
+          'Hotspot created successfully.'
         );
 
         this.resetForm();
@@ -122,6 +133,62 @@ export class HotspotList implements OnInit {
         this.toastService.error(
           'Unable to update hotspot right now.'
         );
+      }
+    });
+  }
+
+  updateGeofence(hotspot: Hotspot): void {
+    if (!this.isAdmin) {
+      this.toastService.error(
+        'Only administrators can configure geofence zones.'
+      );
+      return;
+    }
+
+    const radius = Number(
+      hotspot.geofenceRadiusMeters
+    );
+
+    if (
+      !Number.isFinite(radius) ||
+      radius <= 0
+    ) {
+      this.toastService.error(
+        'Geofence radius must be greater than 0 metres.'
+      );
+      return;
+    }
+
+    this.savingGeofenceHotspotId =
+      hotspot.hotspotId;
+
+    this.dashboardApiService.updateHotspotGeofence(
+      hotspot.hotspotId,
+      {
+        geofenceRadiusMeters: radius
+      }
+    ).subscribe({
+      next: (response) => {
+        hotspot.geofenceRadiusMeters =
+          response.geofenceRadiusMeters ?? radius;
+
+        this.toastService.success(
+          response.message ||
+          'Geofence radius updated successfully.'
+        );
+
+        this.savingGeofenceHotspotId = null;
+      },
+
+      error: (error) => {
+        console.error(error);
+
+        this.toastService.error(
+          'Unable to update geofence radius right now.'
+        );
+
+        this.savingGeofenceHotspotId = null;
+        this.loadHotspots();
       }
     });
   }

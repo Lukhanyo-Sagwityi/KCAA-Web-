@@ -14,6 +14,8 @@ namespace API.Models
 
         public string RiskLevel { get; set; } = string.Empty;
 
+        public double GeofenceRadiusMeters { get; set; } = 200.0;
+
         public bool IsActive { get; set; } = true;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

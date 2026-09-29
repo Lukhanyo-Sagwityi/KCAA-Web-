@@ -19,6 +19,7 @@ export interface Hotspot {
   latitude: number;
   longitude: number;
   riskLevel: string;
+  geofenceRadiusMeters: number;
   isActive?: boolean;
   createdAt?: string;
 }
@@ -54,6 +55,9 @@ export interface UpdateHotspotStatusRequest {
   isActive: boolean;
 }
 
+export interface UpdateHotspotGeofenceRequest {
+  geofenceRadiusMeters: number;
+}
 export interface RegisterSecurityOfficerRequest {
   fullName: string;
   email: string;

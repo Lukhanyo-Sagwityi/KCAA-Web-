@@ -7,6 +7,7 @@ import {
   SecurityOfficer,
   CreateHotspotRequest,
   UpdateHotspotStatusRequest,
+  UpdateHotspotGeofenceRequest,
   RegisterSecurityOfficerRequest,
   UpdateSecurityOfficerStatusRequest,
   DigitalReport,
@@ -64,6 +65,15 @@ createHotspot(request: CreateHotspotRequest): Observable<any> {
 
 updateHotspotStatus(hotspotId: number, request: UpdateHotspotStatusRequest): Observable<any> {
   return this.http.patch( `${this.apiBaseUrl}/Hotspots/${hotspotId}/status`, request
+  );
+}
+updateHotspotGeofence(
+  hotspotId: number,
+  request: UpdateHotspotGeofenceRequest
+): Observable<any> {
+  return this.http.patch(
+    `${this.apiBaseUrl}/Hotspots/${hotspotId}/geofence`,
+    request
   );
 }
 registerSecurityOfficer(request: RegisterSecurityOfficerRequest): Observable<any> {

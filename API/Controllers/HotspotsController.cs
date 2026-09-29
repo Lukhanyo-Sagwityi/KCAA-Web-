@@ -17,31 +17,40 @@ namespace API.Controllers
         {
             _context = context;
         }
-       [Authorize(Roles = "Officer,Admin")]
+
+        [Authorize(Roles = "Officer,Admin")]
         [HttpPost]
-        public async Task<IActionResult> CreateHotspot(CreateHotspotDto dto)
+        public async Task<IActionResult> CreateHotspot(
+            CreateHotspotDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Title) ||
                 string.IsNullOrWhiteSpace(dto.Description) ||
                 string.IsNullOrWhiteSpace(dto.RiskLevel))
             {
-                return BadRequest("Title, description, and risk level are required.");
+                return BadRequest(
+                    "Title, description, and risk level are required.");
             }
 
-            var riskLevel = dto.RiskLevel.Trim().ToUpper();
+            var riskLevel = dto.RiskLevel
+                .Trim()
+                .ToUpperInvariant();
 
-            if (riskLevel != "HIGH" && riskLevel != "MEDIUM" && riskLevel != "LOW")
+            if (riskLevel != "HIGH" &&
+                riskLevel != "MEDIUM" &&
+                riskLevel != "LOW")
             {
-                return BadRequest("Risk level must be HIGH, MEDIUM, or LOW.");
+                return BadRequest(
+                    "Risk level must be HIGH, MEDIUM, or LOW.");
             }
 
             var hotspot = new Hotspot
             {
-                Title = dto.Title,
-                Description = dto.Description,
+                Title = dto.Title.Trim(),
+                Description = dto.Description.Trim(),
                 Latitude = dto.Latitude,
                 Longitude = dto.Longitude,
                 RiskLevel = riskLevel,
+                GeofenceRadiusMeters = 200.0,
                 IsActive = true
             };
 
@@ -53,9 +62,12 @@ namespace API.Controllers
                 message = "Hotspot created successfully.",
                 hotspotId = hotspot.HotspotId,
                 title = hotspot.Title,
-                riskLevel = hotspot.RiskLevel
+                riskLevel = hotspot.RiskLevel,
+                geofenceRadiusMeters =
+                    hotspot.GeofenceRadiusMeters
             });
         }
+
         [Authorize(Roles = "Officer,Admin")]
         [HttpGet]
         public async Task<IActionResult> GetHotspots()
@@ -66,6 +78,7 @@ namespace API.Controllers
 
             return Ok(hotspots);
         }
+
         [AllowAnonymous]
         [HttpGet("active")]
         public async Task<IActionResult> GetActiveHotspots()
@@ -80,37 +93,77 @@ namespace API.Controllers
                     h.Description,
                     h.Latitude,
                     h.Longitude,
-                    h.RiskLevel
+                    h.RiskLevel,
+                    h.GeofenceRadiusMeters
                 })
                 .ToListAsync();
 
             return Ok(hotspots);
         }
+
         [Authorize(Roles = "Officer,Admin")]
         [HttpPatch("{id}/status")]
-public async Task<IActionResult> UpdateHotspotStatus(int id, UpdateHotspotStatusDto dto)
-{
-    var hotspot = await _context.Hotspots
-        .FirstOrDefaultAsync(h => h.HotspotId == id);
+        public async Task<IActionResult> UpdateHotspotStatus(
+            int id,
+            UpdateHotspotStatusDto dto)
+        {
+            var hotspot = await _context.Hotspots
+                .FirstOrDefaultAsync(h => h.HotspotId == id);
 
-    if (hotspot == null)
-    {
-        return NotFound("Hotspot not found.");
-    }
+            if (hotspot == null)
+            {
+                return NotFound("Hotspot not found.");
+            }
 
-    hotspot.IsActive = dto.IsActive;
+            hotspot.IsActive = dto.IsActive;
 
-    await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
-    return Ok(new
-    {
-        message = dto.IsActive
-            ? "Hotspot activated successfully."
-            : "Hotspot deactivated successfully.",
-        hotspotId = hotspot.HotspotId,
-        title = hotspot.Title,
-        isActive = hotspot.IsActive
-    });
-}
+            return Ok(new
+            {
+                message = dto.IsActive
+                    ? "Hotspot activated successfully."
+                    : "Hotspot deactivated successfully.",
+                hotspotId = hotspot.HotspotId,
+                title = hotspot.Title,
+                isActive = hotspot.IsActive
+            });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("{id}/geofence")]
+        public async Task<IActionResult> UpdateGeofence(
+            int id,
+            UpdateHotspotGeofenceDto dto)
+        {
+            if (dto.GeofenceRadiusMeters <= 0)
+            {
+                return BadRequest(
+                    "Geofence radius must be greater than 0 metres.");
+            }
+
+            var hotspot = await _context.Hotspots
+                .FirstOrDefaultAsync(h => h.HotspotId == id);
+
+            if (hotspot == null)
+            {
+                return NotFound("Hotspot not found.");
+            }
+
+            hotspot.GeofenceRadiusMeters =
+                dto.GeofenceRadiusMeters;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message =
+                    "Geofence radius updated successfully.",
+                hotspotId = hotspot.HotspotId,
+                title = hotspot.Title,
+                geofenceRadiusMeters =
+                    hotspot.GeofenceRadiusMeters
+            });
+        }
     }
 }
