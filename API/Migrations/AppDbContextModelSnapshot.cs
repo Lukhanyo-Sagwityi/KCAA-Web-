@@ -75,6 +75,9 @@ namespace API.Migrations
 
                     b.HasIndex("AssignedOfficerId");
 
+                    b.HasIndex("CaseNumber")
+                        .IsUnique();
+
                     b.ToTable("DigitalReports");
                 });
 

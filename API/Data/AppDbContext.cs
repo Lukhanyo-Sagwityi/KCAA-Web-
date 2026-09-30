@@ -16,5 +16,14 @@ namespace API.Data
         public DbSet<SecurityOfficer> SecurityOfficers { get; set; }
         public DbSet<DigitalReport> DigitalReports { get; set; }
         public DbSet<InvestigationNote> InvestigationNotes { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<DigitalReport>()
+                .HasIndex(report => report.CaseNumber)
+                .IsUnique();
+        }
     }
 }

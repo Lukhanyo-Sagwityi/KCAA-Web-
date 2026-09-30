@@ -63,9 +63,6 @@ export class PanicAlertList implements OnInit, OnDestroy {
 
     this.signalRService.startConnection(token);
 
-    /*
-     * New panic alert received.
-     */
     this.subscriptions.add(
       this.signalRService
         .panicAlertCreated$
@@ -91,9 +88,6 @@ export class PanicAlertList implements OnInit, OnDestroy {
         })
     );
 
-    /*
-     * Existing panic alert status changed.
-     */
     this.subscriptions.add(
       this.signalRService
         .panicAlertStatusUpdated$
@@ -118,9 +112,29 @@ export class PanicAlertList implements OnInit, OnDestroy {
         })
     );
 
-    /*
-     * Panic alert deleted.
-     */
+ this.subscriptions.add(
+  this.signalRService
+    .panicAlertLocationUpdated$
+    .subscribe((update: any) => {
+
+      this.panicAlerts =
+        this.panicAlerts.map((alert) => {
+
+          if (
+            alert.panicAlertId ===
+              update.panicAlertId
+          ) {
+            return {
+              ...alert,
+              latitude: update.latitude,
+              longitude: update.longitude
+            };
+          }
+
+          return alert;
+        });
+    })
+);
     this.subscriptions.add(
       this.signalRService
         .panicAlertDeleted$
@@ -184,13 +198,6 @@ export class PanicAlertList implements OnInit, OnDestroy {
             'Panic alert status updated successfully.'
           );
 
-          /*
-           * No loadPanicAlerts() here.
-           *
-           * SignalR will receive
-           * PanicAlertStatusUpdated and update
-           * the row automatically.
-           */
         },
 
         error: (error) => {
@@ -199,11 +206,6 @@ export class PanicAlertList implements OnInit, OnDestroy {
           this.toastService.error(
             'Failed to update panic alert status.'
           );
-
-          /*
-           * Reload the server value if the
-           * update failed.
-           */
           this.loadPanicAlerts();
         }
       });
@@ -249,12 +251,6 @@ export class PanicAlertList implements OnInit, OnDestroy {
       .subscribe({
 
         next: (response) => {
-
-          /*
-           * SignalR will remove the row
-           * through PanicAlertDeleted.
-           */
-
           this.toastService.success(
             response.message ||
             'Panic alert removed successfully.'

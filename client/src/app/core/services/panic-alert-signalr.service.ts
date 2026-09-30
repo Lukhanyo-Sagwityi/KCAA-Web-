@@ -2,37 +2,43 @@ import { Injectable, NgZone } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { Subject } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
+
 @Injectable({
   providedIn: 'root'
 })
 export class PanicAlertSignalRService {
-
   private hubConnection?: signalR.HubConnection;
 
-  private panicAlertCreatedSubject =
+  private readonly panicAlertCreatedSubject =
     new Subject<any>();
 
-  private panicAlertStatusUpdatedSubject =
+  private readonly panicAlertStatusUpdatedSubject =
     new Subject<any>();
 
-  private panicAlertDeletedSubject =
+  private readonly panicAlertDeletedSubject =
     new Subject<any>();
 
-  panicAlertCreated$ =
+  private readonly panicAlertLocationUpdatedSubject =
+    new Subject<any>();
+
+  readonly panicAlertCreated$ =
     this.panicAlertCreatedSubject.asObservable();
 
-  panicAlertStatusUpdated$ =
+  readonly panicAlertStatusUpdated$ =
     this.panicAlertStatusUpdatedSubject.asObservable();
 
-  panicAlertDeleted$ =
+  readonly panicAlertDeleted$ =
     this.panicAlertDeletedSubject.asObservable();
+
+  readonly panicAlertLocationUpdated$ =
+    this.panicAlertLocationUpdatedSubject.asObservable();
 
   constructor(
     private ngZone: NgZone
   ) {}
 
   startConnection(token: string): void {
-
     if (
       this.hubConnection?.state ===
         signalR.HubConnectionState.Connected ||
@@ -45,7 +51,7 @@ export class PanicAlertSignalRService {
     this.hubConnection =
       new signalR.HubConnectionBuilder()
         .withUrl(
-          'https://localhost:5001/hubs/panic-alerts',
+          `${environment.apiBaseUrl}/hubs/panic-alerts`,
           {
             accessTokenFactory: () => token
           }
@@ -74,7 +80,6 @@ export class PanicAlertSignalRService {
   }
 
   private registerEvents(): void {
-
     if (!this.hubConnection) {
       return;
     }
@@ -82,7 +87,6 @@ export class PanicAlertSignalRService {
     this.hubConnection.on(
       'PanicAlertCreated',
       (alert: any) => {
-
         console.log(
           'SIGNALR: PanicAlertCreated received',
           alert
@@ -99,7 +103,6 @@ export class PanicAlertSignalRService {
     this.hubConnection.on(
       'PanicAlertStatusUpdated',
       (update: any) => {
-
         console.log(
           'SIGNALR: PanicAlertStatusUpdated received',
           update
@@ -116,7 +119,6 @@ export class PanicAlertSignalRService {
     this.hubConnection.on(
       'PanicAlertDeleted',
       (data: any) => {
-
         console.log(
           'SIGNALR: PanicAlertDeleted received',
           data
@@ -129,10 +131,25 @@ export class PanicAlertSignalRService {
         });
       }
     );
+
+    this.hubConnection.on(
+      'PanicAlertLocationUpdated',
+      (update: any) => {
+        console.log(
+          'SIGNALR: PanicAlertLocationUpdated received',
+          update
+        );
+
+        this.ngZone.run(() => {
+          this.panicAlertLocationUpdatedSubject.next(
+            update
+          );
+        });
+      }
+    );
   }
 
   stopConnection(): void {
-
     if (!this.hubConnection) {
       return;
     }
