@@ -101,9 +101,11 @@ namespace API.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("Latitude")
+                        .HasPrecision(9, 6)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Longitude")
+                        .HasPrecision(9, 6)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("RiskLevel")
@@ -161,9 +163,11 @@ namespace API.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("StudentId")
@@ -251,6 +255,15 @@ namespace API.Migrations
 
                     b.Property<string>("Surname")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("TermsAccepted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("TermsAcceptedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TermsVersion")
                         .HasColumnType("TEXT");
 
                     b.HasKey("StudentId");

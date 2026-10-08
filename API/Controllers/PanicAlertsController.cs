@@ -27,75 +27,46 @@ namespace API.Controllers
 
         [Authorize(Roles = "Student")]
         [HttpPost]
-        public async Task<IActionResult> CreatePanicAlert(
-            CreatePanicAlertDto dto)
+        public async Task<IActionResult> CreatePanicAlert( CreatePanicAlertDto dto)
         {
-            var studentIdClaim =
-                User.FindFirstValue(
-                    ClaimTypes.NameIdentifier
-                );
-
-            if (string.IsNullOrWhiteSpace(
-                studentIdClaim))
+            var studentIdClaim = User.FindFirstValue( ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(studentIdClaim))
+            { 
+                return Unauthorized(new
+                { message = "Invalid token. Student ID was not found."});
+            }
+            if (
+                !int.TryParse(studentIdClaim,out var studentId))
             {
                 return Unauthorized(new
                 {
-                    message =
-                        "Invalid token. Student ID was not found."
+                    message ="Invalid token. Student ID is not valid."
                 });
             }
-
-            if (!int.TryParse(
-                studentIdClaim,
-                out var studentId))
-            {
-                return Unauthorized(new
-                {
-                    message =
-                        "Invalid token. Student ID is not valid."
-                });
-            }
-
-            var studentExists =
-                await _context.Students.AnyAsync(
-                    s =>
-                        s.StudentId == studentId &&
-                        s.IsActive
-                );
-
+            var studentExists =  await _context.Students.AnyAsync(s =>s.StudentId == studentId
+             && s.IsActive);
             if (!studentExists)
             {
                 return NotFound(new
                 {
-                    message =
-                        "Student account was not found or is inactive."
+                    message ="Student account was not found or is inactive."
                 });
             }
-
-            if (
-                dto.Latitude == 0 ||
-                dto.Longitude == 0
-            )
+            if (dto.Latitude == 0 ||dto.Longitude == 0)
             {
                 return BadRequest(new
                 {
-                    message =
-                        "Latitude and longitude are required."
+                    message ="Latitude and longitude are required."
                 });
             }
-
-            if (string.IsNullOrWhiteSpace(
-                dto.TriggerMethod))
+            if (string.IsNullOrWhiteSpace(dto.TriggerMethod))
             {
                 return BadRequest(new
                 {
-                    message =
-                        "Trigger method is required."
+                    message = "Trigger method is required."
                 });
             }
-
-            var panicAlert =
-                new PanicAlert
+            var panicAlert =new PanicAlert
                 {
                     StudentId = studentId,
                     Latitude = dto.Latitude,
@@ -105,70 +76,35 @@ namespace API.Controllers
                     AlertStatus = "NEW",
                     CreatedAt = DateTime.UtcNow
                 };
-
-            _context.PanicAlerts.Add(
-                panicAlert
-            );
-
+            _context.PanicAlerts.Add(panicAlert );
             await _context.SaveChangesAsync();
-
-            var student =
-                await _context.Students
-                    .FirstOrDefaultAsync(
-                        s =>
-                            s.StudentId ==
-                            studentId
-                    );
-
+            var student =await _context.Students.FirstOrDefaultAsync( s => s.StudentId 
+            == studentId );
             var alertData = new
             {
                 panicAlert.PanicAlertId,
                 panicAlert.StudentId,
-
-                StudentName =
-                    student != null
-                        ? student.FirstName +
-                          " " +
-                          student.Surname
-                        : "Unknown",
-
-                StudentNumber =
-                    student?.StudentNumber ??
-                    "Unknown",
-
-                StudentEmail =
-                    student?.StudentEmail ??
-                    "Unknown",
-
-                ResidenceLocation =
-                    student?.ResidenceLocation ??
-                    "Unknown",
-
+                StudentName = student != null ? student.FirstName +   " " +student.Surname 
+                : "Unknown",
+                StudentNumber =student?.StudentNumber ??"Unknown",
+                StudentEmail = student?.StudentEmail ??"Unknown",
+                ResidenceLocation = student?.ResidenceLocation ?? "Unknown",
                 panicAlert.Latitude,
                 panicAlert.Longitude,
                 panicAlert.TriggerMethod,
                 panicAlert.AlertStatus,
                 panicAlert.CreatedAt
             };
-
+            Console.WriteLine( 
+                $"SignalR: Broadcasting PanicAlertCreated for alert {panicAlert.PanicAlertId}" );
+            await _hubContext.Clients.All 
+            .SendAsync( "PanicAlertCreated", 
+            alertData );
             Console.WriteLine(
-                $"SignalR: Broadcasting PanicAlertCreated for alert #{panicAlert.PanicAlertId}"
-            );
-
-            await _hubContext.Clients.All
-                .SendAsync(
-                    "PanicAlertCreated",
-                    alertData
-                );
-
-            Console.WriteLine(
-                $"SignalR: PanicAlertCreated broadcast completed for alert #{panicAlert.PanicAlertId}"
-            );
-
+                $"SignalR: PanicAlertCreated broadcast completed for alert {panicAlert.PanicAlertId}" );
             return Ok(new
             {
-                message =
-                    "Panic alert created successfully.",
+                message ="Panic alert created successfully.",
                 panicAlert.PanicAlertId,
                 panicAlert.StudentId,
                 panicAlert.Latitude,
@@ -178,137 +114,73 @@ namespace API.Controllers
                 panicAlert.CreatedAt
             });
         }
-
         [Authorize(Roles = "Student")]
         [HttpPatch("{id}/location")]
-        public async Task<IActionResult>
-            UpdatePanicAlertLocation(
-                int id,
-                UpdatePanicAlertLocationDto dto)
+ public async Task<IActionResult> UpdatePanicAlertLocation( int id, UpdatePanicAlertLocationDto dto)
         {
-            var studentIdClaim =
-                User.FindFirstValue(
-                    ClaimTypes.NameIdentifier
-                );
-
-            if (
-                string.IsNullOrWhiteSpace(
-                    studentIdClaim
-                ) ||
-                !int.TryParse(
-                    studentIdClaim,
-                    out var studentId
-                )
-            )
+            var studentIdClaim = User.FindFirstValue( ClaimTypes.NameIdentifier);
+            if ( string.IsNullOrWhiteSpace(studentIdClaim ) ||!int.TryParse( studentIdClaim,
+                    out var studentId ) )
             {
-                return Unauthorized(new
+              return Unauthorized(new
                 {
-                    message =
-                        "Invalid student token."
+                    message = "Invalid student token."
                 });
-            }
-
+              }
             if (
-                dto.Latitude < -90 ||
-                dto.Latitude > 90 ||
-                dto.Longitude < -180 ||
-                dto.Longitude > 180
+                dto.Latitude < -90 || dto.Latitude > 90 ||
+                dto.Longitude < -180 || dto.Longitude > 180
             )
             {
                 return BadRequest(new
                 {
-                    message =
-                        "Invalid GPS coordinates."
+                    message = "Invalid GPS coordinates."
                 });
             }
 
-            var panicAlert =
-                await _context.PanicAlerts
-                    .FirstOrDefaultAsync(
-                        p =>
-                            p.PanicAlertId == id &&
-                            p.StudentId ==
-                            studentId
+     var panicAlert = await _context.PanicAlerts.FirstOrDefaultAsync(p =>p.PanicAlertId == id &&
+                            p.StudentId ==studentId
                     );
-
             if (panicAlert == null)
             {
                 return NotFound(new
                 {
-                    message =
-                        "Panic alert was not found."
+                    message =   "Panic alert was not found."
                 });
             }
-
             if (
-                panicAlert.AlertStatus ==
-                    "RESOLVED" ||
-                panicAlert.AlertStatus ==
-                    "CANCELLED"
+                panicAlert.AlertStatus == "RESOLVED" ||
+                panicAlert.AlertStatus == "CANCELLED"
             )
             {
                 return Conflict(new
                 {
-                    message =
-                        "Location tracking has ended for this panic alert."
+                    message = "Location tracking has ended for this panic alert."
                 });
             }
-
-            panicAlert.Latitude =
-                dto.Latitude;
-
-            panicAlert.Longitude =
-                dto.Longitude;
-
+            panicAlert.Latitude = dto.Latitude;
+            panicAlert.Longitude =dto.Longitude;
             await _context.SaveChangesAsync();
-
             var locationData = new
             {
-                panicAlertId =
-                    panicAlert.PanicAlertId,
-
-                studentId =
-                    panicAlert.StudentId,
-
-                latitude =
-                    panicAlert.Latitude,
-
-                longitude =
-                    panicAlert.Longitude,
-
-                updatedAt =
-                    DateTime.UtcNow
+                panicAlertId = panicAlert.PanicAlertId,
+                studentId = panicAlert.StudentId,
+                latitude = panicAlert.Latitude,
+                longitude =panicAlert.Longitude,
+                updatedAt =DateTime.UtcNow
             };
-
-            await _hubContext.Clients.All
-                .SendAsync(
-                    "PanicAlertLocationUpdated",
-                    locationData
-                );
-
+            await _hubContext.Clients.All.SendAsync( "PanicAlertLocationUpdated", locationData);
             Console.WriteLine(
-                $"SignalR: Live location updated for panic alert #{panicAlert.PanicAlertId}"
-            );
-
+                $"SignalR: Live location updated for panic alert #{panicAlert.PanicAlertId}");
             return Ok(new
             {
-                message =
-                    "Panic alert location updated successfully.",
-
-                panicAlertId =
-                    panicAlert.PanicAlertId,
-
-                latitude =
-                    panicAlert.Latitude,
-
-                longitude =
-                    panicAlert.Longitude,
-
-                updatedAt =
-                    locationData.updatedAt
+                message ="Panic alert location updated successfully.",
+                panicAlertId = panicAlert.PanicAlertId,
+                latitude = panicAlert.Latitude,
+                longitude =panicAlert.Longitude,
+                updatedAt = locationData.updatedAt
             });
         }
-
         [Authorize(Roles = "Officer,Admin")]
         [HttpGet]
         public async Task<IActionResult>

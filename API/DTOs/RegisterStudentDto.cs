@@ -15,5 +15,9 @@ namespace API.DTOs
         public string ResidenceLocation { get; set; } = string.Empty;
 
         public string Password { get; set; } = string.Empty;
+
+        public bool TermsAccepted { get; set; }
+
+        public string TermsVersion { get; set; } = "1.0";
     }
 }

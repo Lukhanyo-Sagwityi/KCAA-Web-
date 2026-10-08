@@ -1,0 +1,11 @@
+bin/
+obj/
+KCAA.db
+KCAA.db-shm
+KCAA.db-wal
+.vs/
+.vscode/
+.git/
+.gitignore
+appsettings.Development.json
+Dockerfile*

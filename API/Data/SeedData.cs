@@ -6,13 +6,19 @@ namespace API.Data
 {
     public static class SeedData
     {
-        public static async Task SeedAsync(IServiceProvider serviceProvider)
+        public static async Task SeedAsync(
+            IServiceProvider serviceProvider)
         {
-            using var scope = serviceProvider.CreateScope();
+            using var scope =
+                serviceProvider.CreateScope();
 
-            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var context =
+                scope.ServiceProvider
+                    .GetRequiredService<AppDbContext>();
 
-            await context.Database.MigrateAsync();
+            var configuration =
+                scope.ServiceProvider
+                    .GetRequiredService<IConfiguration>();
 
             if (!await context.Hotspots.AnyAsync())
             {
@@ -20,7 +26,8 @@ namespace API.Data
                     new Hotspot
                     {
                         Title = "Main Gate Area",
-                        Description = "High-risk area near the main campus entrance.",
+                        Description =
+                            "High-risk area near the main campus entrance.",
                         Latitude = -29.1211m,
                         Longitude = 26.2140m,
                         RiskLevel = "High",
@@ -30,7 +37,8 @@ namespace API.Data
                     new Hotspot
                     {
                         Title = "Library Walkway",
-                        Description = "Medium-risk area near student walkway.",
+                        Description =
+                            "Medium-risk area near student walkway.",
                         Latitude = -29.1187m,
                         Longitude = 26.2156m,
                         RiskLevel = "Medium",
@@ -40,7 +48,8 @@ namespace API.Data
                     new Hotspot
                     {
                         Title = "Residence Parking Area",
-                        Description = "Low-risk area near residence parking.",
+                        Description =
+                            "Low-risk area near residence parking.",
                         Latitude = -29.1230m,
                         Longitude = 26.2172m,
                         RiskLevel = "Low",
@@ -52,32 +61,46 @@ namespace API.Data
                 await context.SaveChangesAsync();
             }
 
-          var defaultAdmin = await context.SecurityOfficers
-    .FirstOrDefaultAsync(o => o.Email == "admin@kcaa.co.za");
+            var adminEmail =
+                configuration["SeedAdmin:Email"];
 
-if (defaultAdmin == null)
-{
-    var admin = new SecurityOfficer
-    {
-        FullName = "System Administrator",
-        Email = "admin@kcaa.co.za",
-        PasswordHash = PasswordHelper.HashPassword("Admin@123"),
-        Role = "Admin",
-        IsActive = true,
-        CreatedAt = DateTime.UtcNow
-    };
+            var adminPassword =
+                configuration["SeedAdmin:Password"];
 
-    context.SecurityOfficers.Add(admin);
-}
-else
-{
-    defaultAdmin.FullName = "System Administrator";
-    defaultAdmin.PasswordHash = PasswordHelper.HashPassword("Admin@123");
-    defaultAdmin.Role = "Admin";
-    defaultAdmin.IsActive = true;
-}
+            if (string.IsNullOrWhiteSpace(adminEmail) ||
+                string.IsNullOrWhiteSpace(adminPassword))
+            {
+                return;
+            }
 
-await context.SaveChangesAsync();
+            var existingAdmin =
+                await context.SecurityOfficers
+                    .FirstOrDefaultAsync(
+                        officer =>
+                            officer.Email == adminEmail
+                    );
+
+            if (existingAdmin != null)
+            {
+                return;
+            }
+
+            var admin = new SecurityOfficer
+            {
+                FullName = "System Administrator",
+                Email = adminEmail,
+                PasswordHash =
+                    PasswordHelper.HashPassword(
+                        adminPassword
+                    ),
+                Role = "Admin",
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            context.SecurityOfficers.Add(admin);
+
+            await context.SaveChangesAsync();
         }
     }
 }

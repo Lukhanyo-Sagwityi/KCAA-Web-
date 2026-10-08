@@ -12,6 +12,7 @@ import { ReportList } from './features/reports/report-list/report-list';
 import { PublicReport } from './features/reports/public-report/public-report';
 import { TrackReport } from './features/reports/track-report/track-report';
 import { ReportDetails } from './features/reports/report-details/report-details';
+import { ResetStudentPassword } from './features/dashboard/reset-student-password/reset-student-password';
 
 export const routes: Routes = [
   {
@@ -65,7 +66,11 @@ export const routes: Routes = [
         path: 'students',
         component: StudentList,
         canActivate: [adminGuard]
-      }
+      },
+      {
+  path: 'reset-student-password',
+  component: ResetStudentPassword
+}
     ]
   }
 ];

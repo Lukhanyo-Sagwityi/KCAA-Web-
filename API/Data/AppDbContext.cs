@@ -24,6 +24,22 @@ namespace API.Data
             modelBuilder.Entity<DigitalReport>()
                 .HasIndex(report => report.CaseNumber)
                 .IsUnique();
+
+            modelBuilder.Entity<PanicAlert>()
+                .Property(alert => alert.Latitude)
+                .HasPrecision(9, 6);
+
+            modelBuilder.Entity<PanicAlert>()
+                .Property(alert => alert.Longitude)
+                .HasPrecision(9, 6);
+
+            modelBuilder.Entity<Hotspot>()
+                .Property(hotspot => hotspot.Latitude)
+                .HasPrecision(9, 6);
+
+            modelBuilder.Entity<Hotspot>()
+                .Property(hotspot => hotspot.Longitude)
+                .HasPrecision(9, 6);
         }
     }
 }

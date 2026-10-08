@@ -8,10 +8,31 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+var defaultConnection =
+    builder.Configuration.GetConnectionString(
+        "DefaultConnection"
+    );
+
+if (string.IsNullOrWhiteSpace(defaultConnection))
+{
+    throw new InvalidOperationException(
+        "The DefaultConnection database connection string is not configured."
+    );
+}
+
+builder.Services.AddDbContext<AppDbContext>(
+    options =>
+    {
+        if (builder.Environment.IsDevelopment())
+        {
+            options.UseSqlite(defaultConnection);
+        }
+        else
+        {
+            options.UseSqlServer(defaultConnection);
+        }
+    }
+);
 
 var azureBlobConnectionString =
     builder.Configuration[
@@ -125,6 +146,11 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 
+var angularOrigin =
+    builder.Environment.IsDevelopment()
+        ? "http://localhost:4200"
+        : "https://kcaa-web-2021398892-ddg8e3fsdqcjatbw.southafricanorth-01.azurewebsites.net";
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(
@@ -132,9 +158,7 @@ builder.Services.AddCors(options =>
         policy =>
         {
             policy
-                .WithOrigins(
-                    "http://localhost:4200"
-                )
+                .WithOrigins(angularOrigin)
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
@@ -145,7 +169,7 @@ var app = builder.Build();
 
 await SeedData.SeedAsync(app.Services);
 
-// app.UseHttpsRedirection();
+ app.UseHttpsRedirection();
 
 app.UseCors("AllowAngularDashboard");
 

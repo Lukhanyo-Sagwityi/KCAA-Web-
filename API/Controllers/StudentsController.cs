@@ -45,19 +45,26 @@ namespace API.Controllers
                 return BadRequest(
                     "Student number or email already exists.");
             }
+            if (!dto.TermsAccepted)
+{
+    return BadRequest(
+        "You must accept the Terms & Conditions before registering."
+    );
+}
 
             var student = new Student
-            {
-                StudentNumber = dto.StudentNumber,
-                FirstName = dto.FirstName,
-                Surname = dto.Surname,
-                StudentEmail = dto.StudentEmail,
-                IdNumber = dto.IdNumber,
-                ResidenceLocation = dto.ResidenceLocation,
-                PasswordHash =
-                    PasswordHelper.HashPassword(dto.Password)
-            };
-
+{
+    StudentNumber = dto.StudentNumber.Trim(),
+    FirstName = dto.FirstName.Trim(),
+    Surname = dto.Surname.Trim(),
+    StudentEmail = dto.StudentEmail.Trim().ToLowerInvariant(),
+    IdNumber = dto.IdNumber.Trim(),
+    ResidenceLocation = dto.ResidenceLocation.Trim(),
+    PasswordHash = PasswordHelper.HashPassword(dto.Password),
+    TermsAccepted = true,
+    TermsAcceptedAt = DateTime.UtcNow,
+    TermsVersion = dto.TermsVersion
+};
             _context.Students.Add(student);
             await _context.SaveChangesAsync();
 
@@ -183,5 +190,44 @@ namespace API.Controllers
                     student.ResidenceLocation
             });
         }
+        [Authorize(Roles = "Admin")]
+[HttpPost("admin-reset-password")]
+public async Task<IActionResult> AdminResetPassword(
+    [FromBody] AdminResetStudentPasswordDto dto)
+{
+    if (string.IsNullOrWhiteSpace(dto.StudentEmail))
+        return BadRequest("Student email is required.");
+
+    if (string.IsNullOrWhiteSpace(dto.NewPassword))
+        return BadRequest("New password is required.");
+
+    if (dto.NewPassword.Length < 6)
+        return BadRequest(
+            "Password must be at least 6 characters long."
+        );
+
+    var normalizedEmail =
+        dto.StudentEmail.Trim().ToLowerInvariant();
+
+    var student = await _context.Students
+        .FirstOrDefaultAsync(
+            s => s.StudentEmail == normalizedEmail
+        );
+
+    if (student == null)
+        return NotFound("Student account not found.");
+
+    student.PasswordHash =
+        PasswordHelper.HashPassword(
+            dto.NewPassword
+        );
+
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message = "Student password reset successfully."
+    });
+}
     }
 }

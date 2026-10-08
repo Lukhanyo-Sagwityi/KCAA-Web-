@@ -21,5 +21,11 @@ namespace API.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public bool IsActive { get; set; } = true;
+
+        public bool TermsAccepted { get; set; } = false;
+
+        public DateTime? TermsAcceptedAt { get; set; }
+
+        public string? TermsVersion { get; set; }
     }
 }
