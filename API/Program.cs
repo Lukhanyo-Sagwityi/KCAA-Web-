@@ -36,12 +36,12 @@ builder.Services.AddDbContext<AppDbContext>(
 
 var azureBlobConnectionString =
     builder.Configuration[
-        "AzureBlobStorage:ConnectionString"
+        "KCAA_BLOB_CONNECTION_STRING"
     ];
 
 var azureBlobContainerName =
     builder.Configuration[
-        "AzureBlobStorage:ContainerName"
+        "KCAA_BLOB_CONTAINER_NAME"
     ];
 
 if (string.IsNullOrWhiteSpace(
@@ -149,7 +149,7 @@ builder.Services.AddSignalR();
 var angularOrigin =
     builder.Environment.IsDevelopment()
         ? "http://localhost:4200"
-        : "https://kcaa-web-2021398892-ddg8e3fsdqcjatbw.southafricanorth-01.azurewebsites.net";
+        : "https://kcaa-frontend-2021398892.azurewebsites.net";
 
 builder.Services.AddCors(options =>
 {

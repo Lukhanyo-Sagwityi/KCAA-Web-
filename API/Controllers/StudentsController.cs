@@ -2,6 +2,8 @@ using API.Data;
 using API.DTOs;
 using API.Helpers;
 using API.Models;
+using System.Security.Cryptography;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -166,7 +168,18 @@ namespace API.Controllers
                 return Unauthorized(
                     "This account has been disabled.");
             }
-
+             if (
+    student.MustChangePassword &&
+    (
+        student.TemporaryPasswordExpiresAt == null ||
+        student.TemporaryPasswordExpiresAt <= DateTime.UtcNow
+    )
+)
+{
+    return Unauthorized(
+        "Your temporary password has expired. Please contact a KCAA administrator for a new reset."
+    );
+}
             var token = JwtTokenHelper.GenerateToken(
                 configuration: HttpContext.RequestServices
                     .GetRequiredService<IConfiguration>(),
@@ -186,47 +199,172 @@ namespace API.Controllers
                 firstName = student.FirstName,
                 surname = student.Surname,
                 studentEmail = student.StudentEmail,
-                residenceLocation =
-                    student.ResidenceLocation
+                residenceLocation = student.ResidenceLocation,
+                mustChangePassword = student.MustChangePassword,
             });
         }
-        [Authorize(Roles = "Admin")]
+
+       [Authorize(Roles = "Admin")]
 [HttpPost("admin-reset-password")]
 public async Task<IActionResult> AdminResetPassword(
     [FromBody] AdminResetStudentPasswordDto dto)
 {
     if (string.IsNullOrWhiteSpace(dto.StudentEmail))
-        return BadRequest("Student email is required.");
+    {
+        return BadRequest(
+            "Student email is required."
+        );
+    }
+
+    var normalizedEmail =
+        dto.StudentEmail
+            .Trim()
+            .ToLowerInvariant();
+
+    var student =
+        await _context.Students
+            .FirstOrDefaultAsync(
+                s =>
+                    s.StudentEmail ==
+                    normalizedEmail
+            );
+
+    if (student == null)
+    {
+        return NotFound(
+            "Student account not found."
+        );
+    }
+
+    var randomBytes =
+        RandomNumberGenerator.GetBytes(12);
+
+    var randomPart =
+        Convert
+            .ToBase64String(randomBytes)
+            .Replace("+", "")
+            .Replace("/", "")
+            .Replace("=", "");
+
+    var temporaryPassword =
+        $"Kcaa1!{randomPart}";
+
+    student.PasswordHash =
+        PasswordHelper.HashPassword(
+            temporaryPassword
+        );
+
+    student.MustChangePassword =
+        true;
+
+    student.TemporaryPasswordExpiresAt =
+        DateTime.UtcNow.AddMinutes(30);
+
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message =
+            "Temporary password generated successfully.",
+
+        temporaryPassword,
+
+        expiresAt =
+            student.TemporaryPasswordExpiresAt
+    });
+}
+[Authorize(Roles = "Student")]
+[HttpPost("change-temporary-password")]
+public async Task<IActionResult> ChangeTemporaryPassword(
+    [FromBody] ChangeStudentPasswordDto dto)
+{
+    var userIdClaim =
+        User.FindFirst(
+            ClaimTypes.NameIdentifier
+        )?.Value;
+
+    if (!int.TryParse(
+        userIdClaim,
+        out var studentId
+    ))
+    {
+        return Unauthorized();
+    }
+
+    var student =
+        await _context.Students
+            .FirstOrDefaultAsync(
+                s =>
+                    s.StudentId ==
+                    studentId
+            );
+
+    if (student == null)
+    {
+        return NotFound(
+            "Student account not found."
+        );
+    }
+
+    if (!student.MustChangePassword)
+    {
+        return BadRequest(
+            "A password change is not currently required."
+        );
+    }
+
+    if (
+        student.TemporaryPasswordExpiresAt == null ||
+        student.TemporaryPasswordExpiresAt <= DateTime.UtcNow
+    )
+    {
+        return Unauthorized(
+            "Your temporary password has expired."
+        );
+    }
 
     if (string.IsNullOrWhiteSpace(dto.NewPassword))
-        return BadRequest("New password is required.");
+    {
+        return BadRequest(
+            "New password is required."
+        );
+    }
 
     if (dto.NewPassword.Length < 6)
+    {
         return BadRequest(
             "Password must be at least 6 characters long."
         );
+    }
 
-    var normalizedEmail =
-        dto.StudentEmail.Trim().ToLowerInvariant();
-
-    var student = await _context.Students
-        .FirstOrDefaultAsync(
-            s => s.StudentEmail == normalizedEmail
+    if (
+        !dto.NewPassword.Any(char.IsUpper) ||
+        !dto.NewPassword.Any(char.IsLower) ||
+        !dto.NewPassword.Any(char.IsDigit)
+    )
+    {
+        return BadRequest(
+            "Password must include uppercase, lowercase, and a number."
         );
-
-    if (student == null)
-        return NotFound("Student account not found.");
+    }
 
     student.PasswordHash =
         PasswordHelper.HashPassword(
             dto.NewPassword
         );
 
+    student.MustChangePassword =
+        false;
+
+    student.TemporaryPasswordExpiresAt =
+        null;
+
     await _context.SaveChangesAsync();
 
     return Ok(new
     {
-        message = "Student password reset successfully."
+        message =
+            "Password changed successfully."
     });
 }
     }

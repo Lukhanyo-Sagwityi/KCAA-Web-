@@ -15,8 +15,8 @@ import { ToastService } from '../../../core/services/toast.service';
 export class ResetStudentPassword {
 
   studentEmail = '';
-  newPassword = '';
-  confirmPassword = '';
+  temporaryPassword = '';
+  expiresAt = '';
 
   isSaving = false;
 
@@ -31,7 +31,9 @@ export class ResetStudentPassword {
   resetPassword(): void {
 
     const email =
-      this.studentEmail.trim().toLowerCase();
+      this.studentEmail
+        .trim()
+        .toLowerCase();
 
     if (!email) {
       this.toastService.error(
@@ -40,60 +42,33 @@ export class ResetStudentPassword {
       return;
     }
 
-    if (!this.newPassword) {
-      this.toastService.error(
-        'New password is required.'
-      );
-      return;
-    }
-
-    if (this.newPassword.length < 6) {
-      this.toastService.error(
-        'Password must be at least 6 characters.'
-      );
-      return;
-    }
-
-    const passwordPattern =
-      /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{6,}$/;
-
-    if (!passwordPattern.test(this.newPassword)) {
-      this.toastService.error(
-        'Password must include uppercase, lowercase, and a number.'
-      );
-      return;
-    }
-
-    if (
-      this.newPassword !==
-      this.confirmPassword
-    ) {
-      this.toastService.error(
-        'Passwords do not match.'
-      );
-      return;
-    }
-
     this.isSaving = true;
+    this.temporaryPassword = '';
+    this.expiresAt = '';
 
-    this.http.post(
+    this.http.post<{
+      message: string;
+      temporaryPassword: string;
+      expiresAt: string;
+    }>(
       `${this.apiUrl}/admin-reset-password`,
       {
-        studentEmail: email,
-        newPassword: this.newPassword
+        studentEmail: email
       }
     ).subscribe({
 
-      next: () => {
+      next: (response) => {
         this.isSaving = false;
 
-        this.toastService.success(
-          'Student password reset successfully.'
-        );
+        this.temporaryPassword =
+          response.temporaryPassword;
 
-        this.studentEmail = '';
-        this.newPassword = '';
-        this.confirmPassword = '';
+        this.expiresAt =
+          response.expiresAt;
+
+        this.toastService.success(
+          'Temporary password generated successfully.'
+        );
       },
 
       error: (error) => {

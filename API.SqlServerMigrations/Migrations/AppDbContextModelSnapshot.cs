@@ -254,6 +254,9 @@ namespace API.SqlServerMigrations.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -274,6 +277,9 @@ namespace API.SqlServerMigrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("TemporaryPasswordExpiresAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("TermsAccepted")
                         .HasColumnType("bit");
 
@@ -286,6 +292,42 @@ namespace API.SqlServerMigrations.Migrations
                     b.HasKey("StudentId");
 
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("API.Models.StudentNotification", b =>
+                {
+                    b.Property<int>("StudentNotificationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudentNotificationId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NotificationType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("StudentNotificationId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentNotifications");
                 });
 
             modelBuilder.Entity("API.Models.DigitalReport", b =>
@@ -317,6 +359,17 @@ namespace API.SqlServerMigrations.Migrations
                 });
 
             modelBuilder.Entity("API.Models.PanicAlert", b =>
+                {
+                    b.HasOne("API.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("API.Models.StudentNotification", b =>
                 {
                     b.HasOne("API.Models.Student", "Student")
                         .WithMany()

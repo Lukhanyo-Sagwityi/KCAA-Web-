@@ -22,8 +22,14 @@ export class Login {
   ) {}
 
   login(): void {
+    if (this.isLoading) {
+      return;
+    }
+
     if (!this.email.trim() || !this.password.trim()) {
-      this.toastService.error('Email and password are required.');
+      this.toastService.error(
+        'Email and password are required.'
+      );
       return;
     }
 
@@ -36,7 +42,9 @@ export class Login {
       next: (response) => {
         this.authService.saveSession(response);
 
-        this.toastService.success('Login successful.');
+        this.toastService.success(
+          'Login successful.'
+        );
 
         this.isLoading = false;
 

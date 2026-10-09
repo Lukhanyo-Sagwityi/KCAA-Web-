@@ -284,7 +284,54 @@ namespace API.Controllers
             }
 
             panicAlert.AlertStatus =
-                status;
+    status;
+
+var notificationMessage =
+    status switch
+    {
+        "RECEIVED" =>
+            "Campus Security has received your panic alert.",
+
+        "IN PROGRESS" =>
+            "Campus Security is actively responding to your panic alert.",
+
+        "RESOLVED" =>
+            "Your panic alert has been marked as resolved.",
+
+        "CANCELLED" =>
+            "Your panic alert has been cancelled.",
+
+        _ =>
+            $"Your panic alert status changed to {status}."
+    };
+
+var notification =
+    new StudentNotification
+    {
+        StudentId =
+            panicAlert.StudentId,
+
+        Title =
+            "KCAA Emergency Update",
+
+        Message =
+            notificationMessage,
+
+        NotificationType =
+            "PANIC_ALERT_STATUS",
+
+        IsRead =
+            false,
+
+        CreatedAt =
+            DateTime.UtcNow
+    };
+
+_context.StudentNotifications.Add(
+    notification
+);
+
+await _context.SaveChangesAsync();
 
             await _context.SaveChangesAsync();
 

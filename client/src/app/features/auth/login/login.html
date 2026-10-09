@@ -3,17 +3,14 @@
     <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
       <a routerLink="/login" class="flex items-center gap-3">
         <div class="h-12 w-12 rounded-xl border border-white/20 bg-white/10 flex items-center justify-center">
-         <div class="flex items-center">
-  <img
-    src="/kcaa.png"
-    alt="KCAA"
-    class="h-16 w-16 object-contain"
-  />
-</div>
+          <img
+            src="/kcaa.png"
+            alt="KCAA"
+            class="h-16 w-16 object-contain"
+          />
         </div>
 
         <div>
-        
           <p class="text-xs uppercase tracking-[0.25em] text-white/60">
             Crime Alert & Awareness
           </p>
@@ -35,23 +32,31 @@
           Track Report
         </a>
 
-        <a
-          routerLink="/login"
-          class="inline-flex items-center rounded-lg bg-kcaa-accent px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-950/30 hover:bg-red-700 transition"
+        <button
+          type="submit"
+          form="loginForm"
+          class="inline-flex items-center rounded-lg bg-kcaa-accent px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-950/30 hover:bg-red-700 transition disabled:cursor-not-allowed disabled:opacity-70"
+          [disabled]="isLoading"
         >
           Login
-        </a>
+        </button>
       </nav>
     </div>
   </header>
 
   <main class="flex-1 relative overflow-hidden">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(30,58,138,0.55),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(220,38,38,0.25),transparent_30%)]"></div>
+    <div
+      class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(30,58,138,0.55),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(220,38,38,0.25),transparent_30%)]"
+    ></div>
 
-    <section class="relative max-w-7xl mx-auto px-6 py-12 lg:py-20 grid lg:grid-cols-2 gap-10 items-center">
+    <section
+      class="relative max-w-7xl mx-auto px-6 py-12 lg:py-20 grid lg:grid-cols-2 gap-10 items-center"
+    >
       <div class="hidden lg:block">
         <div class="max-w-xl">
-          <div class="inline-flex items-center rounded-full border border-kcaa-accent/40 bg-kcaa-accent/10 px-4 py-2 text-sm text-red-100 mb-6">
+          <div
+            class="inline-flex items-center rounded-full border border-kcaa-accent/40 bg-kcaa-accent/10 px-4 py-2 text-sm text-red-100 mb-6"
+          >
             Campus security command portal
           </div>
 
@@ -86,17 +91,19 @@
       </div>
 
       <div class="w-full max-w-md mx-auto">
-        <div class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40">
+        <div
+          class="rounded-2xl border border-white/10 bg-white/95 text-kcaa-secondary shadow-2xl shadow-black/40"
+        >
           <div class="p-8">
             <div class="text-center mb-6">
-              <div class="mx-auto mb-4 h-18 w-16 rounded-2xl bg-kcaa-secondary flex items-center justify-center shadow-lg">
-               <div class="mx-auto mb-3 flex justify-center">
-  <img
-    src="/kcaa.png"
-    alt="KCAA"
-    class="h-28 w-28 object-contain"
-  />
-</div>
+              <div
+                class="mx-auto mb-4 h-18 w-16 rounded-2xl bg-kcaa-secondary flex items-center justify-center shadow-lg"
+              >
+                <img
+                  src="/kcaa.png"
+                  alt="KCAA"
+                  class="h-28 w-28 object-contain"
+                />
               </div>
 
               <h2 class="text-3xl font-bold text-kcaa-primary">
@@ -107,8 +114,12 @@
                 Authorized admin and officer access only.
               </p>
             </div>
-            
-            <form class="space-y-5" (ngSubmit)="login()">
+
+            <form
+              id="loginForm"
+              class="space-y-5"
+              (ngSubmit)="login()"
+            >
               <div>
                 <label class="block text-sm font-medium text-slate-700 mb-2">
                   Email address
@@ -120,6 +131,7 @@
                   [(ngModel)]="email"
                   placeholder="Enter your email"
                   class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                  required
                 />
               </div>
 
@@ -134,6 +146,7 @@
                   [(ngModel)]="password"
                   placeholder="Enter your password"
                   class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-kcaa-primary focus:ring-4 focus:ring-blue-900/10"
+                  required
                 />
               </div>
 
@@ -177,7 +190,9 @@
   </main>
 
   <footer class="border-t border-white/10 bg-kcaa-secondary px-6 py-6">
-    <div class="max-w-7xl mx-auto flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div
+      class="max-w-7xl mx-auto flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+    >
       <p class="text-sm text-white/60">
         Working together for a safer campus.
       </p>

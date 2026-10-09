@@ -16,6 +16,7 @@ namespace API.Data
         public DbSet<SecurityOfficer> SecurityOfficers { get; set; }
         public DbSet<DigitalReport> DigitalReports { get; set; }
         public DbSet<InvestigationNote> InvestigationNotes { get; set; }
+        public DbSet<StudentNotification> StudentNotifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

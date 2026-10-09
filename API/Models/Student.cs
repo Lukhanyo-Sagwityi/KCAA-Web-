@@ -27,5 +27,8 @@ namespace API.Models
         public DateTime? TermsAcceptedAt { get; set; }
 
         public string? TermsVersion { get; set; }
+        public bool MustChangePassword { get; set; } = false;
+
+public DateTime? TemporaryPasswordExpiresAt { get; set; }
     }
 }

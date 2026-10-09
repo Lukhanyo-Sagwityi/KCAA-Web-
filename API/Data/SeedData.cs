@@ -62,10 +62,10 @@ namespace API.Data
             }
 
             var adminEmail =
-                configuration["SeedAdmin:Email"];
+    configuration["KCAA_SEED_ADMIN_EMAIL"];
 
-            var adminPassword =
-                configuration["SeedAdmin:Password"];
+var adminPassword =
+    configuration["KCAA_SEED_ADMIN_PASSWORD"];
 
             if (string.IsNullOrWhiteSpace(adminEmail) ||
                 string.IsNullOrWhiteSpace(adminPassword))

@@ -403,10 +403,46 @@ namespace API.Controllers
 
             report.CaseStatus = status;
 
-            report.UpdatedAt =
-                DateTime.UtcNow;
+report.UpdatedAt =
+    DateTime.UtcNow;
 
-            await _context.SaveChangesAsync();
+var student =
+    await _context.Students
+        .FirstOrDefaultAsync(s =>
+            s.StudentEmail ==
+            report.ReporterEmail
+        );
+
+if (student != null)
+{
+    var notification =
+        new StudentNotification
+        {
+            StudentId =
+                student.StudentId,
+
+            Title =
+                "KCAA Case Update",
+
+            Message =
+                $"Case {report.CaseNumber} status changed to {status}.",
+
+            NotificationType =
+                "CASE_STATUS",
+
+            IsRead =
+                false,
+
+            CreatedAt =
+                DateTime.UtcNow
+        };
+
+    _context.StudentNotifications.Add(
+        notification
+    );
+}
+
+await _context.SaveChangesAsync();
 
             return Ok(new
             {
@@ -452,16 +488,52 @@ namespace API.Controllers
                 );
             }
 
-            report.AssignedOfficerId =
-                officer.SecurityOfficerId;
+           report.AssignedOfficerId =
+    officer.SecurityOfficerId;
 
-            report.CaseStatus =
-                "ASSIGNED";
+report.CaseStatus =
+    "ASSIGNED";
 
-            report.UpdatedAt =
-                DateTime.UtcNow;
+report.UpdatedAt =
+    DateTime.UtcNow;
 
-            await _context.SaveChangesAsync();
+var student =
+    await _context.Students
+        .FirstOrDefaultAsync(s =>
+            s.StudentEmail ==
+            report.ReporterEmail
+        );
+
+if (student != null)
+{
+    var notification =
+        new StudentNotification
+        {
+            StudentId =
+                student.StudentId,
+
+            Title =
+                "KCAA Case Assignment",
+
+            Message =
+                $"Security Officer {officer.FullName} has been assigned to case {report.CaseNumber}.",
+
+            NotificationType =
+                "CASE_ASSIGNED",
+
+            IsRead =
+                false,
+
+            CreatedAt =
+                DateTime.UtcNow
+        };
+
+    _context.StudentNotifications.Add(
+        notification
+    );
+}
+
+await _context.SaveChangesAsync();
 
             return Ok(new
             {

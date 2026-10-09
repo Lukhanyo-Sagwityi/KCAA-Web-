@@ -6,3 +6,20 @@
   --color-kcaa-secondary: #0f172a;
   --color-kcaa-accent: #dc2626;
 }
+input,
+select,
+textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}

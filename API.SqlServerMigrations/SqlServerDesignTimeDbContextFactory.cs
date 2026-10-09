@@ -9,14 +9,23 @@ namespace API.SqlServerMigrations
     {
         public AppDbContext CreateDbContext(string[] args)
         {
+            var connectionString =
+                Environment.GetEnvironmentVariable(
+                    "ConnectionStrings__DefaultConnection"
+                );
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "ConnectionStrings__DefaultConnection is not configured."
+                );
+            }
+
             var optionsBuilder =
                 new DbContextOptionsBuilder<AppDbContext>();
 
             optionsBuilder.UseSqlServer(
-                "Server=(localdb)\\MSSQLLocalDB;" +
-                "Database=KCAA_DesignTime;" +
-                "Trusted_Connection=True;" +
-                "TrustServerCertificate=True;",
+                connectionString,
                 sqlServerOptions =>
                 {
                     sqlServerOptions.MigrationsAssembly(
